@@ -1123,7 +1123,7 @@ function fmtD(ds){if(!ds)return '';var p=String(ds).slice(0,10).split('-');retur
 function passHtml(){var P=S.pass;if(!P||!P.length)return '<div id="passbox"></div>';
   var h='<div id="passbox"><div class="card"><h3>이용권</h3>';
   P.forEach(function(x,i){var d=+x.days_left;var cnt=(x.remaining!=null&&x.total!=null&&x.type==='count')?'남은 '+x.remaining+'회 / '+x.total+'회':'';
-    h+='<div style="display:flex;align-items:center;gap:14px;'+(i?'margin-top:14px;padding-top:14px;border-top:1px solid var(--line)':'')+'"><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1;min-width:78px;white-space:nowrap;'+(d<=7?'color:var(--accent)':'')+'">D-'+d+'</div><div style="min-width:0"><div style="font-weight:700">'+esc(PL[x.product]||x.product||'이용권')+(x.status==='paused'?' <span class="pill warn">일시정지</span>':'')+'</div><div class="sub">'+fmtD(x.end)+'까지'+(cnt?' · '+cnt:'')+'</div></div></div>'});
+    h+='<div style="display:flex;align-items:center;gap:14px;'+(i?'margin-top:14px;padding-top:14px;border-top:1px solid var(--line)':'')+'"><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1;min-width:78px;white-space:nowrap;'+(d<=7?'color:var(--accent)':'')+'">D-'+d+'</div><div style="min-width:0"><div style="font-weight:700">'+esc(PL[x.product]||x.product||'이용권')+(x.status==='paused'?' <span class="pill warn">일시정지</span>':'')+'</div><div class="sub">'+(x.start?'등록일 '+fmtD(x.start)+'<br>':'')+'마감일 '+fmtD(x.end)+(cnt?'<br>'+cnt:'')+'</div></div></div>'});
   var mn=Math.min.apply(null,P.map(function(x){return +x.days_left}));
   if(mn<=7&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">이용권이 '+(mn===0?'오늘':mn+'일 뒤')+' 끝나요. 센터에서 재등록해 주세요.</div>';
   return h+'</div></div>'}
@@ -1614,7 +1614,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v52',reloading=false,pendingUpdate=false;
+var APP_V='gb-v53',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

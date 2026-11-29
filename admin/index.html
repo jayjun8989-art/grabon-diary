@@ -1124,12 +1124,16 @@ function loadFeed(){if(S.isAdmin||!S.token)return;var m=TODAY.slice(0,7);
 /* ---------- 이용권(등록 기한) ---------- */
 var PL={renew_1m:'재등록 1개월',renew_3m:'재등록 3개월',beginner:'입문 회원권',smart:'스마트 회원권',veteran:'베테랑 회원권',monthly:'월 회원권',junior:'주니어 횟수권',session:'횟수권'};
 function fmtD(ds){if(!ds)return '';var p=String(ds).slice(0,10).split('-');return p[0]+'.'+(+p[1])+'.'+(+p[2])}
+/* 이용권 만료 안내: 하루에 한 문구씩 돌아가며 */
+var PASSL={cool:['그립 풀리기 전에! {n}. 다시 잡으러 오세요.','{n}. 벽은 벌써 당신이 그리워요.','{n}. 손바닥 굳은살이 아깝잖아요. 이어서 갑시다.','{n}. 완등 직전에 내려오는 사람은 없죠.','{n}. 다음 루트, 같이 부숴야죠.','{n}. 장악은 계속된다. 센터에서 만나요.','{n}. 중력이 기뻐하기 전에 재등록!'],
+ cute:['{n}~ 홀드가 벌써 울먹울먹해요','{n}! 초크가 같이 더 놀재요~','{n}~ 우리 계속 매달려요, 네?','{n}! 팔 근육이 이별은 싫대요','{n}~ 벽이 손 흔들며 기다려요','{n}! 재등록하면 짝꿍이 춤춰요~','{n}~ 여기서 헤어지긴 아쉽잖아요!']};
+function passLine(n){var cute=skin()==='cute';var a=PASSL[cute?'cute':'cool'];var nt=n===0?'오늘이 마지막 날':(cute?n+'일 남았어요':'남은 시간 '+n+'일');return a[Math.floor(Date.now()/86400000)%a.length].replace('{n}',nt)}
 function passHtml(){var P=S.pass;if(!P||!P.length)return '<div id="passbox"></div>';
   var h='<div id="passbox"><div class="card"><h3>이용권</h3>';
   P.forEach(function(x,i){var d=+x.days_left;var cnt=(x.remaining!=null&&x.total!=null&&x.type==='count')?'남은 '+x.remaining+'회 / '+x.total+'회':'';
     h+='<div style="display:flex;align-items:center;gap:14px;'+(i?'margin-top:14px;padding-top:14px;border-top:1px solid var(--line)':'')+'"><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1;min-width:78px;white-space:nowrap;'+(d<=7?'color:var(--accent)':'')+'">D-'+d+'</div><div style="min-width:0"><div style="font-weight:700">'+esc(PL[x.product]||x.product||'이용권')+(x.status==='paused'?' <span class="pill warn">일시정지</span>':'')+'</div><div class="sub">'+(x.start?'등록일 '+fmtD(x.start)+'<br>':'')+'마감일 '+fmtD(x.end)+(cnt?'<br>'+cnt:'')+'</div></div></div>'});
   var mn=Math.min.apply(null,P.map(function(x){return +x.days_left}));
-  if(mn<=7&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">이용권이 '+(mn===0?'오늘':mn+'일 뒤')+' 끝나요. 센터에서 재등록해 주세요.</div>';
+  if(mn<=7&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">'+esc(passLine(mn))+'</div>';
   return h+'</div></div>'}
 function loadPass(uid){S.pass=null;var el0=document.getElementById('passbox');if(el0)el0.outerHTML='<div id="passbox"></div>';if(!uid||uid==='__admin')return;
   rpc('gb_my_pass',{p_token:S.token,p_num:S.isAdmin?uid:null}).then(function(r){if(viewUid()!==uid)return;S.pass=r||[];var el=document.getElementById('passbox');if(el)el.outerHTML=passHtml()},function(){})}
@@ -1618,7 +1622,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v54',reloading=false,pendingUpdate=false;
+var APP_V='gb-v55',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

@@ -681,47 +681,51 @@ html.noptr,html.noptr body{overscroll-behavior-y:contain}
 .cg .cb.on b{opacity:1}
 .cg .cm{position:absolute;top:-8px;right:-6px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;line-height:1;padding:0}
 
-/* ---- 채팅방 (메신저 스타일) ---- */
-.kk{position:fixed;left:0;right:0;top:0;bottom:var(--tabh,64px);z-index:9;display:flex;flex-direction:column;background:#BACEE0;color:#191919;padding-top:env(safe-area-inset-top,0px)}
+/* ---- 채팅방: GRABON 스포츠 라임 ---- */
+.kk{--lm:#C6F432;--lmt:#12170A;position:fixed;left:0;right:0;top:0;bottom:var(--tabh,64px);z-index:9;display:flex;flex-direction:column;background:#15181A;color:#F2F5F3}
 body.kbd .kk{bottom:0;z-index:40}
-.kkhead{flex:none;padding:13px 16px 11px;font-size:18px;font-weight:800;text-align:center}
-.kknotice{flex:none;display:flex;gap:8px;align-items:flex-start;margin:0 10px 6px;padding:10px 12px;border:0;border-radius:12px;background:#fff;color:#191919;text-align:left;font-size:15px;line-height:1.45;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.kknotice em,.kkb em{font-style:normal;font-weight:800;font-size:12px;background:#E5383B;color:#fff;border-radius:6px;padding:2px 6px;flex:none}
-.kknotice span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kkhead{display:flex;align-items:center;justify-content:space-between;background:var(--lm);color:var(--lmt);padding:calc(13px + env(safe-area-inset-top,0px)) 16px 12px;flex:none}
+.kkhead b{font-size:20px;font-weight:900;letter-spacing:.22em;line-height:1.2}
+.kkhead span{font-size:12px;font-weight:800;letter-spacing:.14em}
+.kknotice{flex:none;display:flex;gap:8px;align-items:flex-start;margin:10px 10px 2px;padding:10px 14px;border:1.5px solid #C6F432;border-radius:22px;background:#15181A;color:#F2F5F3;text-align:left;font-size:15px;line-height:1.45}
+.kknotice em,.kkb em{font-style:normal;font-weight:800;font-size:13px;color:#C6F432;flex:none;line-height:1.7}
+.kknotice span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
 .kknotice.open span{white-space:pre-wrap;max-height:30vh;overflow:auto}
-.kk #chatlist{flex:1;min-height:0;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:6px 10px 12px;overscroll-behavior:contain}
-.kkempty{margin:auto;color:#3b4a56;font-size:15px;text-align:center}
+.kk #chatlist{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:6px 12px 12px;overscroll-behavior:contain}
+.kkempty{margin:auto;color:#9AA59F;font-size:15px;text-align:center}
 .kkday{align-self:center;margin:12px 0 6px}
-.kkday span{background:rgba(0,0,0,.16);color:#fff;font-size:12.5px;font-weight:600;border-radius:99px;padding:5px 12px}
+.kkday span{color:#9AA59F;font-size:12.5px;font-weight:600}
 .km{display:flex;gap:8px;align-items:flex-start}
-.km.first{margin-top:8px}
+.km.first{margin-top:9px}
 .km.me{flex-direction:column;align-items:flex-end;gap:3px}
-.kkav{flex:none;width:40px;height:40px;border-radius:15px;background:#7E9CB8;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
-.kkav.adm{background:#111;color:#fff}
-.kkav.none{background:none;height:1px}
+.kkav{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #5A6560;color:#F2F5F3;display:grid;place-items:center;font-weight:800;font-size:16px}
+.kkav.adm{background:#C6F432;border-color:#C6F432;color:#12170A}
+.kkav.none{border:0;height:1px}
 .kkc{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;align-items:flex-start}
-.kkname{font-size:13px;color:#3b4a56;margin-bottom:1px}
-.kkname i{font-style:normal;font-weight:800;font-size:11px;background:#111;color:#fff;border-radius:5px;padding:1px 5px;vertical-align:1px}
-.kkline{display:flex;align-items:flex-end;gap:5px;max-width:86%}
+.kkname{font-size:13px;color:#9AA59F;margin-bottom:1px}
+.kkname i{font-style:normal;font-weight:800;font-size:11px;background:#C6F432;color:#12170A;border-radius:99px;padding:1px 7px;vertical-align:1px}
+.kkline{display:flex;align-items:flex-end;gap:6px;max-width:86%}
 .km.me .kkline{flex-direction:row-reverse}
-.kkb{position:relative;background:#fff;color:#191919;border-radius:14px;padding:8px 12px;font-size:16.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
-.km.first:not(.me) .kkb{border-top-left-radius:4px}
-.km.me .kkb{background:#FEE500}
-.km.me.first .kkb{border-top-right-radius:4px}
-.kkb.notice{box-shadow:inset 0 0 0 2px #E5383B}
-.kkb em{display:inline-block;margin-right:6px;vertical-align:1px}
-.kkline time{flex:none;font-size:11.5px;color:#4d5e6c;white-space:nowrap;padding-bottom:1px}
+.kkb{background:#242A2D;color:#F2F5F3;border-radius:20px;padding:9px 14px;font-size:16.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.km.me .kkb{background:#C6F432;color:#12170A;font-weight:600}
+.kkb.notice{box-shadow:inset 0 0 0 1.5px #C6F432}
+.km.me .kkb.notice{box-shadow:inset 0 0 0 2px #12170A}
+.km.me .kkb em{color:#12170A}
+.kkb em{display:inline-block;margin-right:6px}
+.kkline time{flex:none;font-size:11.5px;color:#8C9690;white-space:nowrap;padding-bottom:2px}
 .kkact{display:flex;gap:6px}
-.kkact button{border:0;border-radius:99px;background:#fff;color:#191919;font-size:13.5px;font-weight:700;min-height:36px;padding:0 14px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.kkfoot{flex:none;background:#fff;padding:8px 8px calc(8px)}
+.kkact button{border:1.5px solid #5A6560;border-radius:99px;background:#242A2D;color:#F2F5F3;font-size:13.5px;font-weight:700;min-height:36px;padding:0 14px}
+.kkfoot{flex:none;background:#15181A;border-top:1px solid #2A3033;padding:8px 10px}
 .kkqr{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.kkqr button{flex:none;border:1px solid #dfe3e7;background:#F5F6F7;color:#191919;border-radius:99px;font-size:14px;font-weight:600;min-height:36px;padding:0 13px}
-.kkchk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#333;padding:0 4px 8px}
-.kkchk input{width:18px;height:18px;margin:0}
+.kkqr button{flex:none;border:1px solid #3A4245;background:transparent;color:#DDE4E0;border-radius:99px;font-size:14px;font-weight:600;min-height:36px;padding:0 13px}
+.kkchk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#DDE4E0;padding:0 4px 8px}
+.kkchk input{width:18px;height:18px;margin:0;accent-color:#C6F432}
 .kkin{display:flex;gap:8px;align-items:flex-end}
-.kkin textarea{flex:1;min-width:0;margin:0;min-height:46px!important;height:46px;max-height:120px;resize:none;border:0!important;border-radius:22px!important;background:#F1F2F4!important;color:#191919!important;font-size:16.5px;line-height:1.4;padding:11px 14px;field-sizing:content}
-.kkin textarea::placeholder{color:#8b9096}
-.kksend{flex:none;height:46px;border:0;border-radius:22px;background:#FEE500;color:#191919;font-weight:800;font-size:15.5px;padding:0 18px}
+.kkin textarea{flex:1;min-width:0;margin:0;min-height:46px!important;height:46px;max-height:120px;resize:none;border:0!important;border-radius:23px!important;background:#242A2D!important;color:#F2F5F3!important;font-size:16.5px;line-height:1.4;padding:11px 16px;field-sizing:content}
+.kkin textarea::placeholder{color:#8C9690}
+.kksend{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#C6F432;color:#12170A;display:grid;place-items:center;padding:0}
+.kksend svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.kksend:disabled{opacity:.5}
 @media (min-width:960px){.kk{left:204px;bottom:0}.kk>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}.kknotice{width:calc(100% - 20px)}}
 </style>
 </head><body>
@@ -1063,7 +1067,7 @@ function heroHtml(){
    levelHtml(t.days)+'<div class="wdots">'+['월','화','수','목','금','토','일'].map(function(dn,i){var dk=shiftDay(weekStart(TODAY),i);return '<div class="'+((map[dk]&&map[dk].attended)?'on ':'')+(dk===TODAY?'td':'')+'"><i></i>'+dn+'</div>'}).join('')+'</div><div class="hline">이번 달 '+esc(equiv(mk))+'</div>'+(wsn>0?'<div class="hline" style="margin-top:2px">'+wsn+'주 연속 목표 달성</div>':'')+'</div>';
 }
 function chatPreviewHtml(){var c=S.chat;var m=c.msgs.length?c.msgs[c.msgs.length-1]:null;
-  return '<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="min-width:0"><h3 style="margin:0 0 4px">그랩온 채팅방'+(c.unread?' <span class="dot">'+(c.unread>9?'9+':c.unread)+'</span>':'')+'</h3><div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(m?esc(m.name)+': '+esc(m.body):'첫 인사를 남겨 보세요')+'</div></div><button class="btn ghost sm" data-tab="chat">열기</button></div>'}
+  return '<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="min-width:0"><h3 style="margin:0 0 4px">GRABON 채팅'+(c.unread?' <span class="dot">'+(c.unread>9?'9+':c.unread)+'</span>':'')+'</h3><div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(m?esc(m.name)+': '+esc(m.body):'첫 인사를 남겨 보세요')+'</div></div><button class="btn ghost sm" data-tab="chat">열기</button></div>'}
 function lastMin(key){var ks=Object.keys(S.days||{}).sort().reverse();for(var i=0;i<ks.length;i++){var v=(S.days[ks[i]].items||{})[key];if(v&&+v.min)return +v.min}return 0}
 function prevItemsDay(){var ks=Object.keys(S.days||{}).sort().reverse();for(var i=0;i<ks.length;i++){if(ks[i]<S.date&&hasItems(S.days[ks[i]]))return ks[i]}return null}
 var HELLO=['오늘도 출석! 같이 해요','출석 완료, 손 풀었습니다','오늘 갑니다. 같이 오실 분?','벽에 붙으러 갑니다'];
@@ -1147,12 +1151,12 @@ function chatListHtml(){var c=S.chat;
     return h+'<div class="km'+(first?' first':'')+'">'+(first?'<span class="kkav'+(m.is_admin?' adm':'')+'">'+esc(String(m.name||'?').charAt(0))+'</span>':'<span class="kkav none"></span>')+'<div class="kkc">'+(first?'<div class="kkname">'+esc(m.name)+(m.is_admin?' <i>코치</i>':'')+'</div>':'')+bub+'</div></div>'}).join('');
 }
 function viewChat(){var n=S.chat.pinned;
-  return '<section class="kk" aria-label="그랩온 채팅방"><div class="kkhead">그랩온 채팅방</div>'+
+  return '<section class="kk" aria-label="GRABON 채팅방"><div class="kkhead"><b>GRABON</b><span>WORKOUT</span></div>'+
    (n?'<button type="button" class="kknotice'+(S.chat.openNotice?' open':'')+'" data-act="knotice"><em>공지</em><span>'+esc(n.body)+'</span></button>':'')+
    '<div id="chatlist">'+chatListHtml()+'</div>'+
    '<div class="kkfoot"><div class="kkqr">'+['오늘 갑니다','출석 완료','같이 운동해요','화이팅'].map(function(x){return '<button type="button" data-qr="'+x+'">'+x+'</button>'}).join('')+'</div>'+
    (S.isAdmin?'<label class="kkchk"><input type="checkbox" id="c-notice">공지로 올리기</label>':'')+
-   '<div class="kkin"><textarea id="c-body" rows="1" maxlength="500" placeholder="메시지 입력" aria-label="메시지 입력">'+esc(S.chat.draft||'')+'</textarea><button type="button" class="kksend" data-act="chatsend">전송</button></div></div></section>';
+   '<div class="kkin"><textarea id="c-body" rows="1" maxlength="500" placeholder="메시지 입력" aria-label="메시지 입력">'+esc(S.chat.draft||'')+'</textarea><button type="button" class="kksend" data-act="chatsend" aria-label="전송"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11.5L12 4.5l7 7"/></svg></button></div></div></section>';
 }
 function seenKey(){return 'gb_seen_'+(S.isAdmin?'admin':S.uid)}
 function getSeen(){try{var v=localStorage.getItem(seenKey());return v==null?null:+v}catch(e){return null}}
@@ -1614,7 +1618,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v53',reloading=false,pendingUpdate=false;
+var APP_V='gb-v54',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

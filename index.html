@@ -731,6 +731,7 @@ body.kbd .kk{bottom:0;z-index:40}
 #tcfg .ichips button[data-tex]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tmr .tsum{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km.sending .kkb{opacity:.65}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"><img alt="掌握" src="icons/icon-512.png"></div></div>
@@ -774,7 +775,7 @@ var MODE='member',TOKKEY=(MODE==='admin'?'gb_tok_a':'gb_tok');
 var S={sheet:false,pass:null,feed:null,gym:null,mf:'all',msearch:'',lb:null,postedDay:'',store:store,token:null,session:null,uid:null,isAdmin:false,me:null,roster:[],tab:'today',loading:false,seq:0,loginMode:MODE,adminSet:true,confirmDel:false,
   target:null,date:TODAY,month:TODAY.slice(0,7),days:{},draft:null,draftKey:'',saveState:'',unsubDays:null,ready:false,timer:null};
 var $app=document.getElementById('app');
-S.adate=TODAY;S.chat={msgs:[],pinned:null,last:0,unread:0,loaded:false,timer:null};
+S.adate=TODAY;S.chat=chatState();
 function toast(m){var t=document.createElement('div');t.className='toast';t.setAttribute('role','alert');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
 window.addEventListener('error',function(e){toast('오류: '+e.message)});
 window.addEventListener('unhandledrejection',function(e){toast('오류: '+((e.reason&&(e.reason.message||e.reason.code))||e.reason))});
@@ -1148,13 +1149,14 @@ function passHtml(){var P=S.pass;if(!P||!P.length)return '<div id="passbox"></di
 function loadPass(uid){S.pass=null;var el0=document.getElementById('passbox');if(el0)el0.outerHTML='<div id="passbox"></div>';if(!uid||uid==='__admin')return;
   rpc('gb_my_pass',{p_token:S.token,p_num:S.isAdmin?uid:null}).then(function(r){if(viewUid()!==uid)return;S.pass=r||[];var el=document.getElementById('passbox');if(el)el.outerHTML=passHtml()},function(){})}
 /* ---------- 채팅 · 공지 ---------- */
+function chatState(){return {msgs:[],pinned:null,last:0,unread:0,loaded:false,timer:null,busy:null,again:false,full:false,pend:[],gone:[],draft:''}}
 function mineMsg(m){return S.isAdmin?m.is_admin:(!m.is_admin&&m.num===S.uid)}
 function chatTime(d){return d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}
 function chatDay(d){return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DOW[d.getDay()]+')'}
 function chatKey(m){var d=new Date(m.created_at);return (m.is_admin?'a':m.num)+'|'+ymd(d)+'|'+d.getHours()+':'+d.getMinutes()}
 function chatListHtml(){var c=S.chat;
   if(!c.loaded)return '<p class="kkempty">불러오는 중…</p>';
-  if(!c.msgs.length)return '<p class="kkempty">아직 메시지가 없어요. 첫 글을 남겨 보세요.</p>';
+  if(!c.msgs.length&&!c.pend.length)return '<p class="kkempty">아직 메시지가 없어요. 첫 글을 남겨 보세요.</p>';
   var lastDay='';
   return c.msgs.map(function(m,i){var mine=mineMsg(m),d=new Date(m.created_at),day=ymd(d),h='';
     var newDay=day!==lastDay;if(newDay){h+='<div class="kkday"><span>'+chatDay(d)+'</span></div>';lastDay=day}
@@ -1162,7 +1164,8 @@ function chatListHtml(){var c=S.chat;
     var act='';if(c.sel===m.id){if(S.isAdmin)act+='<button type="button" data-act="chatpin" data-id="'+m.id+'" data-pin="'+(m.pinned?0:1)+'">'+(m.pinned?'고정 해제':'공지로 고정')+'</button>';if(S.isAdmin||mine)act+='<button type="button" data-act="chatdel" data-id="'+m.id+'">삭제</button>'}
     var bub='<div class="kkline"><div class="kkb'+(m.is_notice?' notice':'')+'"'+((S.isAdmin||mine)?' data-msg="'+m.id+'"':'')+'>'+(m.is_notice?'<em>공지</em>':'')+esc(m.body)+'</div>'+(last?'<time>'+chatTime(d)+'</time>':'')+'</div>'+(act?'<div class="kkact">'+act+'</div>':'');
     if(mine)return h+'<div class="km me'+(first?' first':'')+'">'+bub+'</div>';
-    return h+'<div class="km'+(first?' first':'')+'">'+(first?'<span class="kkav'+(m.is_admin?' adm':'')+'">'+esc(String(m.name||'?').charAt(0))+'</span>':'<span class="kkav none"></span>')+'<div class="kkc">'+(first?'<div class="kkname">'+esc(m.name)+(m.is_admin?' <i>코치</i>':'')+'</div>':'')+bub+'</div></div>'}).join('');
+    return h+'<div class="km'+(first?' first':'')+'">'+(first?'<span class="kkav'+(m.is_admin?' adm':'')+'">'+esc(String(m.name||'?').charAt(0))+'</span>':'<span class="kkav none"></span>')+'<div class="kkc">'+(first?'<div class="kkname">'+esc(m.name)+(m.is_admin?' <i>코치</i>':'')+'</div>':'')+bub+'</div></div>'}).join('')+
+    c.pend.map(function(p){return '<div class="km me sending"><div class="kkline"><div class="kkb">'+(p.notice?'<em>공지</em>':'')+esc(p.body)+'</div><time>전송 중</time></div></div>'}).join('');
 }
 function viewChat(){var n=S.chat.pinned;
   return '<section class="kk" aria-label="GRABON 채팅방"><div class="kkhead"><b>GRABON</b><span>WORKOUT</span></div>'+
@@ -1177,21 +1180,55 @@ function getSeen(){try{var v=localStorage.getItem(seenKey());return v==null?null
 function markSeen(){S.chat.unread=0;try{localStorage.setItem(seenKey(),String(S.chat.last))}catch(e){}}
 function repaintChat(force){var l=document.getElementById('chatlist');if(!l)return;var near=l.scrollHeight-l.scrollTop-l.clientHeight<90;l.innerHTML=chatListHtml();if(force||near)l.scrollTop=l.scrollHeight}
 function repaintTabs(){var n=document.querySelector('nav.tabs');if(n)n.outerHTML=tabsHtml()}
-function pollChat(){
-  if(!S.token||document.hidden)return Promise.resolve();var c=S.chat;
-  return rpc('gb_chat_list',{p_token:S.token,p_after:c.last}).then(function(r){
-    var nm=r.messages||[];if(nm.length){c.msgs=c.msgs.concat(nm).slice(-300);c.last=c.msgs[c.msgs.length-1].id}
+/* 한 번에 한 요청만 보내고, 글 번호로 합쳐서 중복·순서 뒤섞임을 막는다 */
+function pollChat(full){
+  var c=S.chat;if(full)c.full=true;
+  if(!S.token||document.hidden)return Promise.resolve();
+  if(c.busy){c.again=true;return c.busy}
+  var wantFull=c.full||!c.loaded;c.full=false;
+  function done(){c.busy=null;if(c.again&&c===S.chat){c.again=false;pollChat()}}
+  c.busy=rpc('gb_chat_list',{p_token:S.token,p_after:wantFull?0:c.last}).then(function(r){
+    if(c!==S.chat)return;
+    var got=r.messages||[],by={},min=got.length?got[0].id:Infinity;
+    /* 전체를 다시 받을 때는 지워진 글이 남지 않게 받은 목록을 기준으로 */
+    c.msgs.forEach(function(m){if(!wantFull||(got.length>=100&&m.id<min))by[m.id]=m});
+    got.forEach(function(m){by[m.id]=m});
+    (c.gone||[]).forEach(function(id){delete by[id]});
+    var list=Object.keys(by).map(function(k){return by[k]}).sort(function(x,y){return x.id-y.id}).slice(-300);
+    var sig=list.map(function(m){return m.id+(m.pinned?'p':'')}).join(','),changed=sig!==c.sig,newest=list.length?list[list.length-1].id:0,added=newest>c.last;
+    c.msgs=list;c.sig=sig;c.last=newest;
+    var np=c.pend.length;c.pend=c.pend.filter(function(p){return !(p.id&&(by[p.id]||p.id<=newest))});if(np!==c.pend.length)changed=true;
     var oldPin=c.pinned?c.pinned.id:null;c.pinned=r.pinned||null;var first=!c.loaded;c.loaded=true;var newPin=c.pinned?c.pinned.id:null;var ae=document.activeElement;var typing=ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName);if(newPin!==oldPin&&!typing&&S.session&&!S.loading)render(true);
     var seen=getSeen();if(seen==null){markSeen();seen=c.last}
-    if(S.tab==='chat'){markSeen();repaintChat(first||nm.length>0);repaintTabs()}
+    if(S.tab==='chat'){markSeen();if(changed||first)repaintChat(first||added);repaintTabs()}
     else{c.unread=c.msgs.filter(function(m){return m.id>seen&&!mineMsg(m)}).length;repaintTabs()}
-  },function(e){if(e&&e.code==='unauthorized')forceLogout()});
+  },function(e){if(e&&e.code==='unauthorized')forceLogout()}).then(done,done);
+  return c.busy;
 }
-function chatLoop(){var c=S.chat;clearTimeout(c.timer);if(!S.token)return;
-  var next=function(){c.timer=setTimeout(chatLoop,S.tab==='chat'?5000:30000)};pollChat().then(next,next)}
-function chatReload(){var c=S.chat;c.msgs=[];c.last=0;c.loaded=false;pollChat()}
+function chatLoop(){var c=S.chat;clearTimeout(c.timer);if(!S.token)return;rtStart();
+  var next=function(){if(c!==S.chat)return;clearTimeout(c.timer);c.timer=setTimeout(chatLoop,S.tab==='chat'?(RT.ok?15000:2500):(RT.ok?60000:20000))};pollChat().then(next,next)}
+function chatReload(){S.chat.full=true;chatLoop()}
+/* 보낸 글은 바로 화면에 띄우고, 서버에는 순서대로 보낸다 */
+function chatSend(body,notice){var c=S.chat,p={body:body,notice:notice,id:null};c.pend.push(p);repaintChat(true);
+  var go=function(tries){return rpc('gb_chat_post',{p_token:S.token,p_body:body,p_notice:notice}).then(function(r){p.id=(r&&r.id)||null;try{localStorage.setItem('gb_hello','1')}catch(er){}if(!p.id)c.pend=c.pend.filter(function(x){return x!==p});pollChat(notice)},
+    function(er){if(er&&er.code==='slow_down'&&tries<3)return new Promise(function(ok){setTimeout(ok,1600)}).then(function(){return go(tries+1)});
+      c.pend=c.pend.filter(function(x){return x!==p});repaintChat(false);var t=document.getElementById('c-body');if(t&&!t.value){t.value=body;c.draft=body}toast('전송하지 못했어요. '+errText(er))})};
+  c.chain=(c.chain||Promise.resolve()).then(function(){return go(0)},function(){return go(0)})}
+/* 실시간 신호: 새 글이 생기면 서버가 알려 주고, 그때 바로 불러온다 */
+var RT={ws:null,ok:false,hb:null,retry:null,n:1};
+function rtStart(){if(!S.token||RT.ws||document.hidden||!window.WebSocket)return;clearTimeout(RT.retry);var ws;try{ws=new WebSocket(SB_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0')}catch(e){return}RT.ws=ws;
+  ws.onopen=function(){ws.send(JSON.stringify({topic:'realtime:gb-chat',event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}},ref:'1',join_ref:'1'}));
+    clearInterval(RT.hb);RT.hb=setInterval(function(){if(ws.readyState===1)ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++RT.n)}))},25000)};
+  ws.onmessage=function(ev){var m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.topic!=='realtime:gb-chat')return;
+    if(m.event==='phx_reply'&&m.ref==='1'){RT.ok=!!(m.payload&&m.payload.status==='ok');if(RT.ok)pollChat(true)}
+    else if(m.event==='broadcast'){var d=(m.payload&&m.payload.payload)||{},c=S.chat;
+      if(d.op==='delete'){(c.gone=c.gone||[]).push(d.id);c.msgs=c.msgs.filter(function(x){return x.id!==d.id});c.sig=null;if(S.tab==='chat')repaintChat(false);pollChat(true)}
+      else pollChat(d.op==='update')}};
+  ws.onclose=function(){if(RT.ws!==ws)return;clearInterval(RT.hb);RT.ws=null;RT.ok=false;if(S.token&&!document.hidden){RT.retry=setTimeout(rtStart,4000);if(S.tab==='chat')chatLoop()}}}
+function rtStop(){clearTimeout(RT.retry);clearInterval(RT.hb);var w=RT.ws;RT.ws=null;RT.ok=false;if(w)try{w.close()}catch(e){}}
 window.addEventListener('online',function(){if(S.draft&&S.saveState==='저장 실패'){doSave(viewUid(),S.date,S.draft)}});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.token)pollChat()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){rtStop()}else if(S.token){rtStop();chatReload()}});
 
 
 /* ---------- 푸시 알림 ---------- */
@@ -1420,6 +1457,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposi
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.id==='c-body'&&matchMedia('(pointer:fine)').matches){e.preventDefault();var b=document.querySelector('.kksend');if(b)b.click()}});
 document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='c-body'&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('kbd')});
 document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='c-body')setTimeout(function(){if(!document.activeElement||document.activeElement.id!=='c-body'){document.body.classList.remove('kbd');}},200)});
+document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.kksend'))e.preventDefault()});
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='c-body'){S.chat.draft=t.value;return}
@@ -1495,8 +1533,7 @@ document.addEventListener('click',function(e){
   else if(a==='qatt'){var qid=el.dataset.id;var qe=(matrixCache[qid]||{})[S.adate];var qd=qe?JSON.parse(JSON.stringify(qe)):entryBlank();qd.items=qd.items||{};qd.attended=!qd.attended;qd.checkInAt=qd.attended?Date.now():null;qd.updatedAt=Date.now();el.disabled=true;
     rpc('gb_save_day',{p_token:S.token,p_num:qid,p_day:S.adate,p_data:qd}).then(function(){(matrixCache[qid]=matrixCache[qid]||{})[S.adate]=qd;render(true)},function(er){el.disabled=false;fail(er)})}
   else if(a==='knotice'){S.chat.openNotice=!S.chat.openNotice;el.classList.toggle('open',S.chat.openNotice)}
-  else if(a==='chatsend'){var ta=document.getElementById('c-body');var bd=ta.value.trim();if(!bd)return;var cn=document.getElementById('c-notice');var nt=!!(S.isAdmin&&cn&&cn.checked);el.disabled=true;
-    rpc('gb_chat_post',{p_token:S.token,p_body:bd,p_notice:nt}).then(function(){try{localStorage.setItem('gb_hello','1')}catch(er){}ta.value='';S.chat.draft='';ta.focus();el.disabled=false;if(cn)cn.checked=false;if(nt)chatReload();else pollChat()},function(er){el.disabled=false;toast(errText(er))})}
+  else if(a==='chatsend'){var ta=document.getElementById('c-body');var bd=ta.value.trim();if(!bd)return;var cn=document.getElementById('c-notice');var nt=!!(S.isAdmin&&cn&&cn.checked);ta.value='';S.chat.draft='';ta.focus();if(cn)cn.checked=false;chatSend(bd,nt)}
   else if(a==='chatdel'){var cid=+el.dataset.id;rpc('gb_chat_delete',{p_token:S.token,p_id:cid}).then(function(){S.chat.msgs=S.chat.msgs.filter(function(m){return m.id!==cid});repaintChat(false);pollChat()},fail)}
   else if(a==='chatpin'){rpc('gb_chat_pin',{p_token:S.token,p_id:+el.dataset.id,p_pinned:el.dataset.pin==='1'}).then(chatReload,fail)}
   else if(a==='mprev'||a==='mnext'){S.month=shiftMonth(S.month,a==='mnext'?1:-1);render(true)}
@@ -1534,11 +1571,11 @@ function onLogin(token,sess){
   if((MODE==='admin')!==!!sess.admin){forceLogout();return}
   S.token=token;S.session=sess;S.isAdmin=!!sess.admin;S.uid=sess.admin?'__admin':sess.num;S.me=sess.admin?null:{name:sess.name};
   try{localStorage.setItem(TOKKEY,token)}catch(e){}
-  S.target=null;S.date=TODAY;S.adate=TODAY;S.draftKey='';S.ready=true;S.chat={msgs:[],pinned:null,last:0,unread:0,loaded:false,timer:null};chatLoop();
+  S.target=null;S.date=TODAY;S.adate=TODAY;S.draftKey='';S.ready=true;S.chat=chatState();chatLoop();
   var goChat=/[?&]tab=chat/.test(location.search);var lv=!goChat&&viewLoad();if(lv){viewRestore(lv)}else if(S.isAdmin){S.tab=goChat?'chat':'members';if(goChat)chatReload();render();loadAll()}else{S.tab=goChat?'chat':'today';if(goChat)chatReload();watchTarget();loadFeed()}loadPush();tmrFlushLog();
 }
 function forceLogout(){
-  clearTimeout(S.chat.timer);
+  clearTimeout(S.chat.timer);rtStop();S.chat=chatState();
   S.token=null;S.session=null;S.isAdmin=false;S.uid=null;S.me=null;S.days={};S.draft=null;S.draftKey='';S.loginMode=MODE;
   try{sessionStorage.removeItem(VKEY)}catch(e){}
   try{localStorage.removeItem(TOKKEY)}catch(e){}
@@ -1632,7 +1669,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v57',reloading=false,pendingUpdate=false;
+var APP_V='gb-v58',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

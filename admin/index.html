@@ -757,7 +757,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 
 /* ---------- 서버 연결 (Supabase RPC) ---------- */
 var SB_URL='https://iknidqosbmqzgkhfaktc.supabase.co',SB_KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
-var ERRS={bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝났어요. 센터에 문의해 주세요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
+var ERRS={bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝난 지 15일이 지났어요. 센터에서 다시 만나요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
 function rpc(fn,args){
   return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -926,7 +926,7 @@ function viewMine(){return '<h2>내 일지</h2><div class="sub">관리자 본인
 function daysAgo(ds){return Math.round((parse(TODAY)-parse(ds))/86400000)}
 function lastAtt(map){var ks=Object.keys(map||{}).filter(function(k){return map[k].attended}).sort();return ks.length?ks[ks.length-1]:null}
 function memSub(id){var map=matrixCache[id]||{};var la=lastAtt(map);var un=Object.keys(map).filter(function(k){return needsConfirm(map[k])}).length;
-  return countMonth(map,TODAY.slice(0,7))+'회 · '+attRate(map,TODAY.slice(0,7))+'% · '+(la?(daysAgo(la)===0?'오늘':daysAgo(la)+'일 전'):'기록 없음')+(un?' · 미확인 '+un:'')+(function(){var rm=S.roster.filter(function(x){return x.id===id})[0];var dl=rm&&rm.days_left;return (dl!=null&&+dl<=14)?' · D-'+dl:''})()}
+  return countMonth(map,TODAY.slice(0,7))+'회 · '+attRate(map,TODAY.slice(0,7))+'% · '+(la?(daysAgo(la)===0?'오늘':daysAgo(la)+'일 전'):'기록 없음')+(un?' · 미확인 '+un:'')+(function(){var rm=S.roster.filter(function(x){return x.id===id})[0];var dl=rm&&rm.days_left;return (dl!=null&&+dl<=14)?(+dl<0?' · 만료':' · D-'+dl):''})()}
 function memFilter(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);var f=S.mf;
   if(S.msearch&&(m.name+' '+(m.no||'')).toLowerCase().indexOf(S.msearch.toLowerCase())<0)return false;
   if(f==='today')return !!(map[TODAY]&&map[TODAY].attended);
@@ -943,7 +943,7 @@ function viewMembers(){
   var F=function(k,l){return '<button data-mf="'+k+'" aria-pressed="'+(S.mf===k)+'">'+l+'</button>'};
   var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>오늘 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+
    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">목록: 이번 달 출석 횟수 · 출석률 · 마지막 출석</div><input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today','오늘 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>';
-  h+='<div class="card"><h3>회원 등록</h3><p class="sub" style="margin:0">회원은 <b>그랩온 회원관리 프로그램</b>에서만 등록하세요. 이용 중인 회원이 이 앱에 자동으로 나타나고, 이용권이 끝난 회원은 자동으로 빠져요. 재등록하면 다시 나타나요. 회원은 프로그램의 회원번호와 이름으로 로그인합니다. PIN은 없어요.</p></div>';
+  h+='<div class="card"><h3>회원 등록</h3><p class="sub" style="margin:0">회원은 <b>그랩온 회원관리 프로그램</b>에서만 등록하세요. 이용 중인 회원이 이 앱에 자동으로 나타나고, 이용권이 끝나고 15일이 지난 회원은 자동으로 빠져요. 재등록하면 다시 나타나요. 회원은 프로그램의 회원번호와 이름으로 로그인합니다. PIN은 없어요.</p></div>';
   return h;
 }
 function viewMember(){
@@ -1132,12 +1132,18 @@ function fmtD(ds){if(!ds)return '';var p=String(ds).slice(0,10).split('-');retur
 var PASSL={cool:['그립 풀리기 전에! {n}. 다시 잡으러 오세요.','{n}. 벽은 벌써 당신이 그리워요.','{n}. 손바닥 굳은살이 아깝잖아요. 이어서 갑시다.','{n}. 완등 직전에 내려오는 사람은 없죠.','{n}. 다음 루트, 같이 부숴야죠.','{n}. 장악은 계속된다. 센터에서 만나요.','{n}. 중력이 기뻐하기 전에 재등록!'],
  cute:['{n}~ 홀드가 벌써 울먹울먹해요','{n}! 초크가 같이 더 놀재요~','{n}~ 우리 계속 매달려요, 네?','{n}! 팔 근육이 이별은 싫대요','{n}~ 벽이 손 흔들며 기다려요','{n}! 재등록하면 짝꿍이 춤춰요~','{n}~ 여기서 헤어지긴 아쉽잖아요!']};
 function passLine(n){var cute=skin()==='cute';var a=PASSL[cute?'cute':'cool'];var nt=n===0?'오늘이 마지막 날':(cute?n+'일 남았어요':'남은 시간 '+n+'일');return a[Math.floor(Date.now()/86400000)%a.length].replace('{n}',nt)}
+var GRACEL={cool:['이용권은 끝났지만 장악은 안 끝났어요. {n}.','벽은 아직 당신 편이에요. {n}.','손 놓기엔 일러요. {n}.','잠깐 내려왔을 뿐이죠. {n}.'],
+ cute:['아직 안 헤어졌어요~ {n}!','홀드가 문 열어 두고 기다려요~ {n}!','초크가 아직 가지 말래요~ {n}!','짝꿍이 손 꼭 잡고 있어요~ {n}!']};
+function graceLine(g){var a=GRACEL[skin()==='cute'?'cute':'cool'];var n=g>0?'앱은 '+g+'일 더 열려 있어요':'앱은 오늘까지 열려 있어요';return a[Math.floor(Date.now()/86400000)%a.length].replace('{n}',n)}
 function passHtml(){var P=S.pass;if(!P||!P.length)return '<div id="passbox"></div>';
   var h='<div id="passbox"><div class="card"><h3>이용권</h3>';
   P.forEach(function(x,i){var d=+x.days_left;var cnt=(x.remaining!=null&&x.total!=null&&x.type==='count')?'남은 '+x.remaining+'회 / '+x.total+'회':'';
-    h+='<div style="display:flex;align-items:center;gap:14px;'+(i?'margin-top:14px;padding-top:14px;border-top:1px solid var(--line)':'')+'"><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1;min-width:78px;white-space:nowrap;'+(d<=7?'color:var(--accent)':'')+'">D-'+d+'</div><div style="min-width:0"><div style="font-weight:700">'+esc(PL[x.product]||x.product||'이용권')+(x.status==='paused'?' <span class="pill warn">일시정지</span>':'')+'</div><div class="sub">'+(x.start?'등록일 '+fmtD(x.start)+'<br>':'')+'마감일 '+fmtD(x.end)+(cnt?'<br>'+cnt:'')+'</div></div></div>'});
+    h+='<div style="display:flex;align-items:center;gap:14px;'+(i?'margin-top:14px;padding-top:14px;border-top:1px solid var(--line)':'')+'"><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1;min-width:78px;white-space:nowrap;'+(d<=7?'color:var(--accent)':'')+'">'+(x.expired?'만료':'D-'+d)+'</div><div style="min-width:0"><div style="font-weight:700">'+esc(PL[x.product]||x.product||'이용권')+(x.status==='paused'?' <span class="pill warn">일시정지</span>':'')+'</div><div class="sub">'+(x.start?'등록일 '+fmtD(x.start)+'<br>':'')+'마감일 '+fmtD(x.end)+(cnt?'<br>'+cnt:'')+'</div></div></div>'});
   var mn=Math.min.apply(null,P.map(function(x){return +x.days_left}));
-  if(mn<=7&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">'+esc(passLine(mn))+'</div>';
+  var ex=P.filter(function(x){return x.expired})[0];
+  if(ex&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">'+esc(graceLine(+ex.grace_left))+'</div>';
+  else if(ex)h+='<div class="banner" style="margin-top:14px">만료 후 유예 기간 · 앱 사용 '+(+ex.grace_left>0?ex.grace_left+'일 남음':'오늘까지')+'</div>';
+  else if(mn<=7&&!S.isAdmin)h+='<div class="banner" style="margin-top:14px">'+esc(passLine(mn))+'</div>';
   return h+'</div></div>'}
 function loadPass(uid){S.pass=null;var el0=document.getElementById('passbox');if(el0)el0.outerHTML='<div id="passbox"></div>';if(!uid||uid==='__admin')return;
   rpc('gb_my_pass',{p_token:S.token,p_num:S.isAdmin?uid:null}).then(function(r){if(viewUid()!==uid)return;S.pass=r||[];var el=document.getElementById('passbox');if(el)el.outerHTML=passHtml()},function(){})}
@@ -1626,7 +1632,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v56',reloading=false,pendingUpdate=false;
+var APP_V='gb-v57',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

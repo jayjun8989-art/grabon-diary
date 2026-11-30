@@ -727,6 +727,10 @@ body.kbd .kk{bottom:0;z-index:40}
 .kksend svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .kksend:disabled{opacity:.5}
 @media (min-width:960px){.kk{left:204px;bottom:0}.kk>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}.kknotice{width:calc(100% - 20px)}}
+.xrow .xn{text-overflow:ellipsis}
+#tcfg .ichips button[data-tex]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmr .tsum{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"><img alt="掌握" src="icons/icon-512.png"></div></div>
@@ -787,7 +791,7 @@ function sumHtml(d){var c=calcDay(d,S.date);
   return '<div class="top">총 '+c.min+'분 · 약 '+c.kcal+' kcal</div><div class="sub">칼로리는 추정치예요.</div>'}
 function paintSum(){var d=S.draft;if(!d)return;var el=document.getElementById('sumbox');if(el)el.innerHTML=sumHtml(d)}
 /* 운동 항목 직접 적기 */
-function addItem(){ensureDraft();var n=document.getElementById('n-name'),m=document.getElementById('n-min');var name=((n&&n.value)||'').trim().slice(0,20);
+function addItem(){ensureDraft();var n=document.getElementById('n-name'),m=document.getElementById('n-min');var name=((n&&n.value)||'').trim();
   if(!name){toast('운동 이름을 적어 주세요');if(n)n.focus();return}
   var mv=Math.max(0,Math.min(1440,Math.round(+((m&&m.value)||0)||0)));
   S.draft.items=S.draft.items||{};var k='u'+Date.now().toString(36);S.draft.items[k]={name:name,min:mv?String(mv):'',set:'',note:''};touched();render(true)}
@@ -886,8 +890,8 @@ function editorHtml(){
     (d.attended&&!admin&&(S.postedDay!==S.date||S.brag)?'<div class="qr" style="margin:12px 0 0">'+(S.postedDay!==S.date?'<button data-act="hello">채팅방에 출석 인사 남기기</button>':'')+(S.brag?'<button data-act="brag">'+S.brag+' 자랑하기</button>':'')+'</div>':'')+'</div>';
   h+='<div class="card"><h3>오늘 한 운동</h3>';
   Object.keys(d.items).forEach(function(k){var v=d.items[k]||{};
-    h+='<div class="xrow"><input class="xn" type="text" maxlength="20" aria-label="운동 이름" data-i="'+k+'.name" value="'+esc(itemName(k,v))+'"><input class="xm" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="'+esc(itemName(k,v))+' 시간(분)" data-i="'+k+'.min" value="'+esc(v.min)+'"><input class="xs" type="text" inputmode="numeric" maxlength="6" placeholder="세트" aria-label="'+esc(itemName(k,v))+' 세트" data-i="'+k+'.set" value="'+esc(v.set)+'"><button type="button" class="xd" data-idel="'+k+'" aria-label="'+esc(itemName(k,v))+' 삭제">×</button></div>'});
-  h+='<div class="xadd"><input id="n-name" type="text" maxlength="20" placeholder="운동 이름 (예: 볼더링)" aria-label="새 운동 이름"><input id="n-min" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="새 운동 시간(분)"><button type="button" class="btn acc sm" data-act="iadd">추가</button></div>';
+    h+='<div class="xrow"><input class="xn" type="text" aria-label="운동 이름" data-i="'+k+'.name" value="'+esc(itemName(k,v))+'"><input class="xm" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="'+esc(itemName(k,v))+' 시간(분)" data-i="'+k+'.min" value="'+esc(v.min)+'"><input class="xs" type="text" inputmode="numeric" maxlength="6" placeholder="세트" aria-label="'+esc(itemName(k,v))+' 세트" data-i="'+k+'.set" value="'+esc(v.set)+'"><button type="button" class="xd" data-idel="'+k+'" aria-label="'+esc(itemName(k,v))+' 삭제">×</button></div>'});
+  h+='<div class="xadd"><input id="n-name" type="text" placeholder="운동 이름 (예: 볼더링)" aria-label="새 운동 이름"><input id="n-min" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="새 운동 시간(분)"><button type="button" class="btn acc sm" data-act="iadd">추가</button></div>';
   h+='<div class="sumbox" id="sumbox">'+sumHtml(d)+'</div></div>';
   h+=gradesHtml(d);
   h+=timerCardHtml(d);
@@ -1220,9 +1224,9 @@ var TF=[['work','운동',5,1,3600,[20,30,40,45,60]],['rest','휴식',5,0,3600,[1
 var T={full:false,master:null,cfg:null,run:false,phase:'idle',left:0,dur:0,set:1,end:0,act:0,last:0,lastSec:-1,iv:null,ctx:null,wl:null,wstart:0};
 function tmrList(c){c=c||T.cfg;return (c.my||[]).map(function(n){return ['etc',n]})}
 function tmrName(){return ((T.cfg.my||[])[T.cfg.ex])||'인터벌 운동'}
-function tmrAddName(){if(tmrLocked()){toast('초기화한 뒤에 바꿀 수 있어요');return}var el=document.getElementById('t-title');var n=((el&&el.value)||'').trim().slice(0,20);if(!n){toast('운동 이름을 적어 주세요');if(el)el.focus();return}var c=T.cfg,i=c.my.indexOf(n);if(i<0){if(c.my.length>=12){toast('운동 이름은 12개까지예요. 안 쓰는 이름을 지워 주세요');return}c.my.push(n);i=c.my.length-1}c.ex=i;tmrCfgSave();tmrRefreshCfg();toast('운동 이름: '+n)}
+function tmrAddName(){if(tmrLocked()){toast('초기화한 뒤에 바꿀 수 있어요');return}var el=document.getElementById('t-title');var n=((el&&el.value)||'').trim();if(!n){toast('운동 이름을 적어 주세요');if(el)el.focus();return}var c=T.cfg,i=c.my.indexOf(n);if(i<0){if(c.my.length>=12){toast('운동 이름은 12개까지예요. 안 쓰는 이름을 지워 주세요');return}c.my.push(n);i=c.my.length-1}c.ex=i;tmrCfgSave();tmrRefreshCfg();toast('운동 이름을 추가했어요')}
 function tmrCfgLoad(){var d={work:30,rest:30,sets:5,manual:false,vol:3,full:true,snd:'tabata',ex:0,my:[],log:true,v:2,nv:1};
-  try{var c=JSON.parse(localStorage.getItem('gb_tmr'));if(c){if(+c.work>0)d.work=+c.work;if(c.rest!=null&&!isNaN(+c.rest))d.rest=+c.rest;var n=+(c.rounds||c.sets);if(n>0)d.sets=n;d.manual=c.v===2&&!!c.manual;if(Array.isArray(c.my))d.my=c.my.filter(function(n){return typeof n==='string'&&n.trim()}).slice(0,12).map(function(n){return n.slice(0,20)});else if(typeof c.title==='string'&&c.title.trim()){d.my=[c.title.trim().slice(0,20)]}var cx=+c.ex||0;if(c.nv!==1)cx=Math.max(0,cx-7);if(cx>=0&&cx<d.my.length)d.ex=cx;d.log=c.log!==false;if([1,2,3].indexOf(+c.vol)>-1)d.vol=+c.vol;d.full=c.full!==false}}catch(e){}return d}
+  try{var c=JSON.parse(localStorage.getItem('gb_tmr'));if(c){if(+c.work>0)d.work=+c.work;if(c.rest!=null&&!isNaN(+c.rest))d.rest=+c.rest;var n=+(c.rounds||c.sets);if(n>0)d.sets=n;d.manual=c.v===2&&!!c.manual;if(Array.isArray(c.my))d.my=c.my.filter(function(n){return typeof n==='string'&&n.trim()}).slice(0,12);else if(typeof c.title==='string'&&c.title.trim()){d.my=[c.title.trim()]}var cx=+c.ex||0;if(c.nv!==1)cx=Math.max(0,cx-7);if(cx>=0&&cx<d.my.length)d.ex=cx;d.log=c.log!==false;if([1,2,3].indexOf(+c.vol)>-1)d.vol=+c.vol;d.full=c.full!==false}}catch(e){}return d}
 T.cfg=tmrCfgLoad();T.left=T.cfg.work;
 function tmrCfgSave(){try{localStorage.setItem('gb_tmr',JSON.stringify(T.cfg))}catch(e){}}
 function fmtT(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?m+':'+(r<10?'0'+r:r):String(r)}
@@ -1343,7 +1347,7 @@ function tmrLabel(){var p=T.phase;var l=p==='idle'?'준비':p==='ready'?'준비'
   if(!T.run&&p!=='idle'&&p!=='done')l+=' · 정지';return l}
 function tmrBig(){var p=T.phase,c=T.cfg;if(p==='idle')return fmtT(c.manual?c.rest:c.work);if(p==='done')return fmtT(T.act/1000);if(tmrManual())return fmtT((Date.now()-T.wstart)/1000);return String(fmtT(Math.ceil(Math.max(0,T.left))))}
 function tmrHint(){var p=T.phase,c=T.cfg;if(p==='idle')return '탭하여 시작';if(p==='done')return '탭하여 다시';if(p==='ready')return '곧 시작해요';if(!T.run)return '탭하여 계속';if(tmrManual())return '탭하면 운동 끝';return '세트 '+T.set+'/'+c.sets}
-function tmrSum(){var c=T.cfg,p=T.phase;if(p==='done')return tmrName()+' · '+c.sets+'세트 완료';return tmrName()+' · '+(c.manual?'버튼 방식':(c.work+'/'+c.rest+'초'))+' · '+c.sets+'세트'}
+function tmrSum(){var c=T.cfg,p=T.phase,nm=tmrName();if(nm.length>10)nm=nm.slice(0,9)+'…';if(p==='done')return nm+' · '+c.sets+'세트 완료';return nm+' · '+(c.manual?'버튼 방식':(c.work+'/'+c.rest+'초'))+' · '+c.sets+'세트'}
 function tmrSub(){var c=T.cfg,p=T.phase;
   if(p==='idle')return c.manual?('운동 끝나면 버튼 · 휴식 '+c.rest+'초 · '+c.sets+'세트'):(c.work+'초 운동 · '+c.rest+'초 휴식 · '+c.sets+'세트');
   if(p==='done')return '총 운동 시간';
@@ -1365,7 +1369,7 @@ function tmrPaint(){var c=document.getElementById('tmr');if(!c)return;c.setAttri
 function timerCfgHtml(){var c=T.cfg;
   var mine=!!(c.my||[]).length;
   var h='<div class="card"><h3>운동 이름</h3>'+(mine?'<div class="ichips" style="margin:0">'+tmrList(c).map(function(x,i){return '<button type="button" data-tex="'+i+'" aria-pressed="'+(c.ex===i)+'">'+esc(x[1])+'</button>'}).join('')+'</div>':'<p class="sub" style="margin:0">할 운동 이름을 적고 추가해 주세요.</p>')+
-   '<div class="taddrow"><input id="t-title" type="text" maxlength="20" placeholder="새 운동 이름 (예: 버피)" aria-label="새 운동 이름"><button type="button" class="btn acc sm" data-act="taddname">추가</button></div>'+
+   '<div class="taddrow"><input id="t-title" type="text" placeholder="새 운동 이름 (예: 버피)" aria-label="새 운동 이름"><button type="button" class="btn acc sm" data-act="taddname">추가</button></div>'+
    (mine?'<button type="button" class="btn ghost sm" data-act="tdelname" style="margin-top:8px;width:100%">선택한 이름 삭제</button>':'')+
    '<label class="check" style="margin-top:14px"><input type="checkbox" data-act="tlogauto"'+(c.log!==false?' checked':'')+'>끝나면 내 일지에 자동 기록</label></div>';
   h+='<div class="card"><div class="seg" role="group" aria-label="진행 방식"><button type="button" data-tm="0" aria-pressed="'+(!c.manual)+'">자동 진행</button><button type="button" data-tm="1" aria-pressed="'+(!!c.manual)+'">버튼으로</button></div>'+
@@ -1622,7 +1626,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v55',reloading=false,pendingUpdate=false;
+var APP_V='gb-v56',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

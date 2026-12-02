@@ -800,9 +800,10 @@ body.kbd .kk{bottom:0;z-index:40}
 .tbubs{position:absolute;left:12px;right:12px;top:60px;display:grid;gap:6px;pointer-events:none;z-index:6}
 .tbub2{justify-self:center;max-width:100%;background:rgba(0,0,0,.78);color:#fff;border-radius:99px;padding:8px 16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:bubin .25s ease both}
 @keyframes bubin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.mas[data-mood=worry] svg{filter:saturate(.8)}.mas[data-mood=sad] svg{filter:saturate(.5) brightness(.96)}.mas[data-mood=cry] svg{filter:saturate(.3) brightness(.92)}
 </style>
 </head><body>
-<div class="wrap" id="app"><div class="splash"><img alt="掌握" src="../icons/icon-512.png"></div></div>
+<div class="wrap" id="app"><div class="splash"></div></div>
 <script>
 (function(){
 'use strict';
@@ -874,7 +875,7 @@ function watchTarget(){
   if(!uid){render();return}
   loadPass(uid);
   var my=++S.seq;S.loading=true;render();
-  rpc('gb_days',{p_token:S.token,p_num:uid}).then(function(m){if(my!==S.seq)return;S.days=m||{};S.loading=false;render()},function(e){S.loading=false;fail(e);render()});
+  rpc('gb_days',{p_token:S.token,p_num:uid}).then(function(m){if(my!==S.seq)return;S.days=m||{};S.loading=false;S.boot=false;render()},function(e){S.loading=false;S.boot=false;fail(e);render()});
 }
 function ensureDraft(){
   var k=viewUid()+'|'+S.date;
@@ -1066,12 +1067,13 @@ function viewRestore(v){
     else render();
     loadAll()
   }else{watchTarget();loadFeed();if(S.tab==='history')loadLb()}}
+function splashHtml(){return '<div class="splash"><img alt="掌握" src="'+HERO+'"></div>'}
 function render(fromMatrix){
   if(!S.ready){return}
   document.body.classList.toggle('dark-login',!S.session);
   var role=activeRole();var body;
   if(!S.session){$app.innerHTML=viewLogin()+sheetHtml();return}
-  if(S.loading){$app.innerHTML=topbar()+'<div class="card sub">불러오는 중…</div>'+tabsHtml()+sheetHtml();return}
+  if(S.loading){$app.innerHTML=S.boot?splashHtml():topbar()+'<div class="card sub">불러오는 중…</div>'+tabsHtml()+sheetHtml();return}
   if(role==='admin'){
     if(['members','day','view','mine','timer','chat'].indexOf(S.tab)<0)S.tab='members';
     body=S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
@@ -1134,8 +1136,8 @@ function heroHtml(){
   var nm=S.isAdmin?((S.target&&(S.roster.filter(function(x){return x.id===S.target})[0]||{}).name)||'코치'):(S.me?S.me.name:'');var hr=new Date().getHours();
   var cute0=(skin()==='cute');var hi=cute0?(wc>=g?[nm+'님,','목표 달성! 짱이에요']:att?[nm+'님,','오늘도 잡았어요!']:st>0?['연속 '+st+'일째!','오늘도 같이 해요']:hr<11?[nm+'님,','좋은 아침이에요']:[nm+'님,','오늘 한 번 잡아볼까요?']):(wc>=g?[nm+'님,','이번 주 목표 달성!']:att?[nm+'님,','오늘도 장악 완료']:st>0?['연속 '+st+'일,','오늘 끊기지 않게']:hr<11?[nm+'님,','좋은 아침이에요']:[nm+'님,','오늘 한 번만 잡아요']);
   var cute=(skin()==='cute');var hs=cute?(wc>=g?'보너스 라운드, 가볼까요?':att?'손바닥이 단단해졌어요':'출석부터 눌러 볼까요?'):quote();
-  var wsn=weekStreak(map,g);
-  return '<div class="hero2"><div class="top"><div><span class="mas" aria-hidden="true">'+masSvg('smile',54)+'</span><div class="hi"><span class="nb">'+esc(hi[0])+'</span> <span class="nb">'+esc(hi[1])+'</span></div><div class="hs">'+esc(hs)+'</div></div>'+
+  var wsn=weekStreak(map,g);var md=moodOf(map,att);if(md.k!=='smile'){var mt=moodTx(md,nm,cute);hi=mt;hs=moodSub(md,cute)}
+  return '<div class="hero2"><div class="top"><div><span class="mas" data-mood="'+md.k+'" aria-hidden="true">'+masSvg(md.k,54)+'</span><div class="hi"><span class="nb">'+esc(hi[0])+'</span> <span class="nb">'+esc(hi[1])+'</span></div><div class="hs">'+esc(hs)+'</div></div>'+
    '<div class="ringbtn" role="img" aria-label="활동 링. 이번 주 출석 '+wc+'회 중 목표 '+g+'회, 오늘 운동 '+tmin+'분, 오늘 '+Math.round(tk)+'칼로리"><svg viewBox="0 0 100 100">'+ringArc(44,6,wc/g,'var(--ring1)')+ringArc(33,6,tmin/60,'var(--ring2)')+ringArc(22,6,tk/400,'var(--ring3)')+'</svg></div></div>'+
    '<div class="rl"><i style="color:var(--ring1)">●</i> 이번 주 출석 '+wc+'/'+g+'회 &nbsp;<i style="color:var(--ring2)">●</i> 오늘 운동 '+tmin+'/60분 &nbsp;<i style="color:var(--ring3)">●</i> 오늘 소모 '+Math.round(tk)+'/400kcal</div>'+
    '<div class="hstats"><div><b><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'+st+'</b><span>연속 출석</span></div><div><b>'+attRate(map,TODAY.slice(0,7))+'%</b><span>출석률</span></div><div><b>'+Math.round(mk).toLocaleString('ko-KR')+'</b><span>이번 달 kcal</span></div></div>'+
@@ -1154,6 +1156,13 @@ var LV=[0,3,8,15,25,40,60,85,115,150,200];
 function levelOf(days){var l=0;for(var i=0;i<LV.length;i++)if(days>=LV[i])l=i;return l}
 function levelHtml(days){var l=levelOf(days);var nxt=l<LV.length-1?LV[l+1]:null;var pct=nxt?Math.round((days-LV[l])/(LV[l+1]-LV[l])*100):100;
   return '<div class="lvl" title="출석 횟수에 따라 오르는 그립 레벨"><b>V'+l+'</b><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+(nxt?'V'+(l+1)+'까지 '+(nxt-days)+'회':'최고 레벨')+'</span></div>'}
+function moodOf(map,att){if(att)return {k:'smile',gap:0};var la=lastAtt(map);if(!la)return {k:'smile',gap:0};var g=daysAgo(la);return {k:g>=7?'cry':g>=4?'sad':g>=2?'worry':'smile',gap:g}}
+function moodTx(md,nm,cute){var n=md.gap,k=md.k;
+  if(cute)return k==='worry'?[nm+'님,','오늘 만나요, 기다려요']:k==='sad'?['보고 싶어요…',nm+'님']:['엉엉… 너무 보고 싶어요',nm+'님'];
+  return k==='worry'?[nm+'님,','벽이 기다린다']:k==='sad'?[n+'일 공백,','손이 굳는다']:[n+'일 만에 돌아올 거지?',nm+'님']}
+function moodSub(md,cute){var n=md.gap,k=md.k;
+  if(cute)return k==='worry'?n+'일째 못 봤어요. 오늘 한 번 와요!':k==='sad'?n+'일째 쓸쓸해요. 한 번만 와 주세요':'일주일 넘게 못 봤어요. 오시면 금방 웃을게요';
+  return k==='worry'?n+'일째 공백. 오늘 끊어라':k==='sad'?'초크가 말라간다. 한 번만 잡자':'벽은 그대로다. 다시 잡는 순간 웃는다'}
 function wcnt(map,w){var c=0;for(var i=0;i<7;i++){var e=map[shiftDay(w,i)];if(e&&e.attended)c++}return c}
 function weekStreak(map,g){var ws=weekStart(TODAY),n=0;if(wcnt(map,ws)>=g)n++;var w=shiftDay(ws,-7);while(wcnt(map,w)>=g&&n<300){n++;w=shiftDay(w,-7)}return n}
 function wsum(map,ws){var a=0,k=0,m=0;for(var i=0;i<7;i++){var e=map[shiftDay(ws,i)];if(e){if(e.attended)a++;k+=+e.kcal||0;m+=+e.minutes||0}}return {a:a,k:k,m:m}}
@@ -1298,8 +1307,6 @@ function rkInner(){
   return h+'<p class="sub" style="margin:10px 0 0">'+(S.isAdmin?'':esc(rkLine(me,l.length,cute))+' · ')+'이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
 function feedInner(){
   if(!S.feed&&!S.gym&&!S.rank)return '';var h='';
-  if(S.gym){var pv=S.gym.prev||0,tg=pv>0?Math.max(30,Math.ceil(pv*1.05/10)*10):Math.max(60,(S.gym.members||0)*2);var at=S.gym.attended||0;var pc=Math.min(100,Math.round(at/tg*100));
-    h+='<div class="card chal"><h3>이달의 그랩온 챌린지 <span class="pill acc">'+pc+'%</span></h3><div style="font-weight:700">함께 '+tg+'회 출석 · 지금 '+at+'회</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sub">'+(at>=tg?'목표 달성! 다 같이 장악했어요':'목표까지 '+(tg-at)+'회 남았어요. 오늘 '+(S.gym.today||0)+'명이 출석했어요')+(pv?' · 지난달은 '+pv+'회였어요':'')+'</div></div>'}
   h+=rkInner();
   if(S.feed){h+='<div class="card feed"><h3>오늘의 그랩 피드 <span class="pill">'+S.feed.length+'명 출석</span></h3>';
     if(!S.feed.length)h+='<p class="sub" style="margin:0">아직 아무도 출석하지 않았어요. 첫 번째 주인공이 되어 보세요.</p>';
@@ -1311,8 +1318,7 @@ function feedHtml(){return '<div id="feedbox">'+feedInner()+'</div>'}
 function paintFeed(){var el=document.getElementById('feedbox');if(el)el.innerHTML=feedInner()}
 function loadFeed(){if(!S.token)return;var m=TODAY.slice(0,7);
   rpc('gb_rank',{p_token:S.token,p_from:m+'-01',p_to:monthDates(m).slice(-1)[0]}).then(function(r){S.rank=r||[];paintFeed()},function(){});
-  rpc('gb_feed',{p_token:S.token,p_day:TODAY}).then(function(r){S.feed=r||[];paintFeed()},function(){});
-  rpc('gb_gym_stats',{p_token:S.token,p_from:m+'-01',p_to:monthDates(m).slice(-1)[0]}).then(function(r){S.gym=r;paintFeed()},function(){})}
+  rpc('gb_feed',{p_token:S.token,p_day:TODAY}).then(function(r){S.feed=r||[];paintFeed()},function(){});}
 
 /* ---------- 이용권(등록 기한) ---------- */
 var PL={renew_1m:'재등록 1개월',renew_3m:'재등록 3개월',beginner:'입문 회원권',smart:'스마트 회원권',veteran:'베테랑 회원권',monthly:'월 회원권',junior:'주니어 횟수권',session:'횟수권'};
@@ -1901,9 +1907,9 @@ function onLogin(token,sess){
   S.token=token;S.session=sess;S.isAdmin=!!sess.admin;S.uid=sess.admin?'__admin':sess.num;S.me=sess.admin?null:{name:sess.name};
   try{localStorage.setItem(TOKKEY,token)}catch(e){}
   S.target=null;S.date=TODAY;S.adate=TODAY;S.draftKey='';S.ready=true;S.chat=chatState();TG=tgState();chatLoop();setTimeout(tgLoop,0);
-  var goChat=/[?&]tab=chat/.test(location.search);var lv=!goChat&&viewLoad();if(lv){viewRestore(lv)}else if(S.isAdmin){S.tab=goChat?'chat':'members';if(goChat)chatReload();render();loadAll()}else{S.tab=goChat?'chat':'today';if(goChat)chatReload();watchTarget();loadFeed()}loadPush();tmrFlushLog();
+  var goChat=/[?&]tab=chat/.test(location.search);var lv=!goChat&&viewLoad();if(lv){viewRestore(lv)}else if(S.isAdmin){S.tab=goChat?'chat':'members';if(goChat)chatReload();render();loadAll()}else{S.tab=goChat?'chat':'today';if(goChat)chatReload();watchTarget();loadFeed()}if(S.isAdmin)S.boot=false;loadPush();tmrFlushLog();
 }
-function forceLogout(){
+function forceLogout(){S.boot=false;
   clearTimeout(S.chat.timer);rtStop();S.chat=chatState();clearTimeout(TG.timer);if(T.tg)tmrStop(false);TG=tgState();
   S.token=null;S.session=null;S.isAdmin=false;S.uid=null;S.me=null;S.days={};S.draft=null;S.draftKey='';S.loginMode=MODE;
   try{sessionStorage.removeItem(VKEY)}catch(e){}
@@ -1914,7 +1920,7 @@ var tok=null;try{tok=localStorage.getItem(TOKKEY)}catch(e){}
 document.body.classList.add('dark-login');$app.innerHTML='<div class="splash"><img alt="掌握" src="'+HERO+'"></div>';
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&/^l-/.test(e.target.id||'')){var b=document.querySelector('.center [data-act=login],.center [data-act=adminlogin]');if(b)b.click()}});
 if(MODE==='admin')setTimeout(function(){rpc('gb_admin_status').then(function(v){S.adminSet=!!v;if(!S.token&&S.ready)render()},function(){})},0);
-if(tok){
+if(tok){S.boot=true;setTimeout(function(){if(S.boot){S.boot=false;if(S.ready&&S.session)render()}},5000);
   rpc('gb_me',{p_token:tok}).then(function(m){onLogin(tok,m)},function(e){if(e&&e.code==='network'){S.ready=true;render();toast('인터넷 연결을 확인하세요')}else forceLogout()});
 }else{S.ready=true;render()}
 /* ---------- 간지 / 귀여움 버전 ---------- */
@@ -1959,6 +1965,13 @@ function chFace(kind,x,y,k){
   if(kind==='work'){eyes='<path d="M'+(L-4*k)+' '+(ey-3.5*k)+'L'+(L+3*k)+' '+ey+'L'+(L-4*k)+' '+(ey+3.5*k)+'M'+(R+4*k)+' '+(ey-3.5*k)+'L'+(R-3*k)+' '+ey+'L'+(R+4*k)+' '+(ey+3.5*k)+'" '+sw+'/>';mouth='<path d="M'+(x-5*k)+' '+(my-1*k)+'Q'+x+' '+(my+10*k)+' '+(x+5*k)+' '+(my-1*k)+'Z" fill="'+d+'"/><path d="M'+(x-2.4*k)+' '+(my+5.4*k)+'Q'+x+' '+(my+7.6*k)+' '+(x+2.4*k)+' '+(my+5.4*k)+'" fill="'+pink+'"/>'}
   else if(kind==='rest'){eyes='<path d="M'+(L-3.5*k)+' '+ey+'Q'+L+' '+(ey-4*k)+' '+(L+3.5*k)+' '+ey+'M'+(R-3.5*k)+' '+ey+'Q'+R+' '+(ey-4*k)+' '+(R+3.5*k)+' '+ey+'" '+sw+'/>';mouth='<path d="M'+(x-4.5*k)+' '+my+'Q'+x+' '+(my+4.5*k)+' '+(x+4.5*k)+' '+my+'" '+sw+'/>'}
   else if(kind==='done'){eyes='<path d="M'+(L-3.5*k)+' '+(ey+2*k)+'L'+L+' '+(ey-2.5*k)+'L'+(L+3.5*k)+' '+(ey+2*k)+'M'+(R-3.5*k)+' '+(ey+2*k)+'L'+R+' '+(ey-2.5*k)+'L'+(R+3.5*k)+' '+(ey+2*k)+'" '+sw+'/>';mouth='<path d="M'+(x-6*k)+' '+(my-1*k)+'Q'+x+' '+(my+11*k)+' '+(x+6*k)+' '+(my-1*k)+'Z" fill="'+d+'"/><path d="M'+(x-3*k)+' '+(my+6*k)+'Q'+x+' '+(my+8.6*k)+' '+(x+3*k)+' '+(my+6*k)+'" fill="'+pink+'"/>'}
+  else if(kind==='worry'||kind==='sad'){var s2=kind==='sad',bw='stroke="'+d+'" stroke-width="'+2*k+'" stroke-linecap="round" fill="none"';
+    eyes='<circle cx="'+L+'" cy="'+(ey+1*k)+'" r="'+2.6*k+'" fill="'+d+'"/><circle cx="'+R+'" cy="'+(ey+1*k)+'" r="'+2.6*k+'" fill="'+d+'"/>'+
+      '<path d="M'+(L-4.5*k)+' '+(ey-(s2?4:3)*k)+'L'+(L+3.5*k)+' '+(ey-(s2?8.5:7)*k)+'M'+(R-3.5*k)+' '+(ey-(s2?8.5:7)*k)+'L'+(R+4.5*k)+' '+(ey-(s2?4:3)*k)+'" '+bw+'/>'+(s2?'<path d="M'+(L-1*k)+' '+(ey+5*k)+'q'+(-2.6*k)+' '+4.4*k+' 0 '+6*k+'q'+2.6*k+' '+(-1.6*k)+' 0 '+(-6*k)+'z" fill="#7CC4FF"/>':'');
+    mouth='<path d="M'+(x-(s2?5.5:4.5)*k)+' '+(my+(s2?4:2.5)*k)+'Q'+x+' '+(my-(s2?3:1.5)*k)+' '+(x+(s2?5.5:4.5)*k)+' '+(my+(s2?4:2.5)*k)+'" '+sw+'/>'}
+  else if(kind==='cry'){var tr=function(tx){return '<path d="M'+tx+' '+(ey+3*k)+'q'+(-3*k)+' '+5*k+' 0 '+7*k+'q'+3*k+' '+(-2*k)+' 0 '+(-7*k)+'z" fill="#7CC4FF"/><path d="M'+tx+' '+(ey+10*k)+'v'+8*k+'" stroke="#7CC4FF" stroke-width="'+2*k+'" stroke-linecap="round" opacity=".55"/>'};
+    eyes='<path d="M'+(L-3.5*k)+' '+(ey+1*k)+'Q'+L+' '+(ey+5.5*k)+' '+(L+3.5*k)+' '+(ey+1*k)+'M'+(R-3.5*k)+' '+(ey+1*k)+'Q'+R+' '+(ey+5.5*k)+' '+(R+3.5*k)+' '+(ey+1*k)+'" '+sw+'/>'+tr(L-1*k)+tr(R+1*k);
+    mouth='<path d="M'+(x-5*k)+' '+(my+5*k)+'Q'+(x-2.5*k)+' '+(my-1*k)+' '+x+' '+(my+3*k)+'Q'+(x+2.5*k)+' '+(my-1*k)+' '+(x+5*k)+' '+(my+5*k)+'" '+sw+'/>'}
   else{eyes='<circle cx="'+L+'" cy="'+ey+'" r="'+2.8*k+'" fill="'+d+'"/><circle cx="'+R+'" cy="'+ey+'" r="'+2.8*k+'" fill="'+d+'"/>';mouth='<path d="M'+(x-5*k)+' '+my+'Q'+x+' '+(my+5*k)+' '+(x+5*k)+' '+my+'" '+sw+'/>'}
   return eyes+mouth+cheeks}
 function coolBody(id,svg){
@@ -1974,6 +1987,10 @@ function chFaceCool(kind,x,y,k){
   if(kind==='work')mouth='<rect x="'+(x-6.5*k)+'" y="'+(my-2.6*k)+'" width="'+13*k+'" height="'+5.6*k+'" rx="'+1.6*k+'" fill="#fff" stroke="'+d+'" stroke-width="'+1.8*k+'"/><path d="M'+x+' '+(my-2.6*k)+'L'+x+' '+(my+3*k)+'M'+(x-3.2*k)+' '+(my-2.6*k)+'L'+(x-3.2*k)+' '+(my+3*k)+'M'+(x+3.2*k)+' '+(my-2.6*k)+'L'+(x+3.2*k)+' '+(my+3*k)+'" stroke="'+d+'" stroke-width="'+1.1*k+'"/>';
   else if(kind==='rest')mouth='<path d="M'+(x-4.5*k)+' '+(my+1*k)+'L'+(x+4.5*k)+' '+(my+1*k)+'" '+sw+'/><path d="M'+(x+16*k)+' '+(ey+3*k)+'q'+2.6*k+' '+4.4*k+' 0 '+6*k+'q'+(-2.6*k)+' '+(-1.6*k)+' 0 '+(-6*k)+'z" fill="#8EC7FF"/>';
   else if(kind==='done')mouth='<path d="M'+(x-7*k)+' '+(my-1.6*k)+'Q'+x+' '+(my+9*k)+' '+(x+7*k)+' '+(my-1.6*k)+'Z" fill="'+d+'"/><path d="M'+(x-4.6*k)+' '+(my-0.4*k)+'L'+(x+4.6*k)+' '+(my-0.4*k)+'" stroke="#fff" stroke-width="'+1.6*k+'"/><path d="M'+(x+17*k)+' '+(ey-12*k)+'l'+1.4*k+' '+3.4*k+' '+3.4*k+' '+1.4*k+' '+(-3.4*k)+' '+1.4*k+' '+(-1.4*k)+' '+3.4*k+' '+(-1.4*k)+' '+(-3.4*k)+' '+(-3.4*k)+' '+(-1.4*k)+' '+3.4*k+' '+(-1.4*k)+'z" fill="#FFD84D"/>';
+  else if(kind==='worry')mouth='<path d="M'+(x-5*k)+' '+(my+2*k)+'L'+(x+5*k)+' '+(my+1*k)+'" '+sw+'/>';
+  else if(kind==='sad')mouth='<path d="M'+(x-5.5*k)+' '+(my+3.5*k)+'Q'+x+' '+(my-2*k)+' '+(x+5.5*k)+' '+(my+3.5*k)+'" '+sw+'/><path d="M'+(x-9*k)+' '+(ey+7*k)+'q'+(-2.6*k)+' '+4.4*k+' 0 '+6*k+'q'+2.6*k+' '+(-1.6*k)+' 0 '+(-6*k)+'z" fill="#7CC4FF"/>';
+  else if(kind==='cry'){var t2=function(tx){return '<path d="M'+tx+' '+(ey+6*k)+'q'+(-3*k)+' '+5*k+' 0 '+7*k+'q'+3*k+' '+(-2*k)+' 0 '+(-7*k)+'z" fill="#7CC4FF"/><path d="M'+tx+' '+(ey+14*k)+'v'+8*k+'" stroke="#7CC4FF" stroke-width="'+2*k+'" stroke-linecap="round" opacity=".55"/>'};
+    mouth='<path d="M'+(x-6*k)+' '+(my+4*k)+'Q'+(x-3*k)+' '+(my-1.5*k)+' '+x+' '+(my+2.5*k)+'Q'+(x+3*k)+' '+(my-1.5*k)+' '+(x+6*k)+' '+(my+4*k)+'" '+sw+'/>'+t2(x-9*k)+t2(x+9*k)}
   else mouth='<path d="M'+(x-5*k)+' '+(my+1*k)+'Q'+x+' '+(my+3.4*k)+' '+(x+6*k)+' '+(my-2.4*k)+'" '+sw+'/>';
   return glass+mouth}
 function masSvg(kind,sz,id){var c=CH.filter(function(x){return x[0]===(id||partner())})[0]||CH[0];var cute=(skin()==='cute');
@@ -2004,7 +2021,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v65',reloading=false,pendingUpdate=false;
+var APP_V='gb-v67',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

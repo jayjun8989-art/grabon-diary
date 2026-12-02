@@ -776,6 +776,16 @@ body.kbd .kk{bottom:0;z-index:40}
 .tgcard .tgroom .btn{flex:none;margin-top:0;width:auto}
 #tgnote:empty{display:none}
 .tmr.tg #t-start,.tmr.tg .tb[data-act=tskip]{visibility:hidden}
+.rkl{display:grid;margin-top:10px}
+.rkl>div{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rkl>div:first-child{border-top:0}
+.rkl b{font-family:var(--display);font-size:18px;color:var(--mute);text-align:center}
+.rkl .t1 b,.rkl .t2 b,.rkl .t3 b{color:var(--accent)}
+.rkl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rkl em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.rkl .me{background:var(--soft);border-radius:12px;padding-left:8px;padding-right:8px}
+.rkl .sep{margin-top:6px;border-top:0}
+.rkl .pill{font-style:normal}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"><img alt="掌握" src="../icons/icon-512.png"></div></div>
@@ -1250,10 +1260,30 @@ function gradesHtml(d){var gs=d.grades||{},tot=sendCount(d);
   return '<div class="card"><h3>오늘 완등 <span class="pill">'+(tot?'총 '+tot+'개':'색을 눌러 +1')+'</span></h3><div class="cg">'+GR.map(function(g){var c=+gs[g[0]]||0;return '<div><button type="button" class="cb'+(c?' on':'')+'" style="--c:'+g[1]+';--t:'+g[2]+'" data-gr="'+g[0]+':1" aria-label="'+g[0]+' 완등 추가, 현재 '+c+'개">'+g[0]+'<b>'+c+'</b></button>'+(c?'<button type="button" class="cm" data-gr="'+g[0]+':-1" aria-label="'+g[0]+' 한 개 빼기">−</button>':'')+'</div>'}).join('')+'</div></div>'}
 function applyGrades(d){var gs=d.grades||{},tot=0,top='';GR.forEach(function(g){var c=+gs[g[0]]||0;tot+=c;if(c>0)top=g[0]});d.sends=tot?String(tot):'';d.topGrade=top}
 function itemNames(items){var ks=Object.keys(items||{});return ks.slice(0,3).map(function(k){var v=items[k]||{};return itemName(k,v)+(+v.min?' '+v.min+'분':'')}).join(' · ')}
+/* ---------- 이달의 그랩러 (출석 · 완등 순위) ---------- */
+function rkList(){var k=S.rk==='send'?'sends':'days',o=k==='days'?'sends':'days';
+  var l=(S.rank||[]).filter(function(r){return r[k]>0}).sort(function(a,b){return b[k]-a[k]||b[o]-a[o]||a.name.localeCompare(b.name,'ko')});
+  var prev=null,rk=0;l.forEach(function(r,i){if(r[k]!==prev){rk=i+1;prev=r[k]}r.rk=rk});return {l:l,k:k}}
+function rkLine(me,n,cute){
+  if(!me)return cute?'이번 달 첫 기록을 남기면 이름이 올라가요':'이번 달 첫 기록, 아직 안 남겼다. 오늘이 기회';
+  if(me.rk===1)return cute?'지금 1등이에요! 대단해요':'지금 1위. 방심하면 뺏긴다';
+  if(me.rk<=3)return cute?'3등 안이에요! 조금만 더요':'3위 안. 1위가 보인다';
+  return cute?'꾸준히 쌓으면 금방 올라가요':'순위는 쌓은 만큼 오른다'}
+function rkInner(){
+  if(!S.rank)return '';var q=rkList(),l=q.l,k=q.k,unit=k==='days'?'일':'개',cute=skin()==='cute';
+  var me=l.filter(function(r){return r.num===S.uid})[0];
+  var h='<div class="card rk"><h3>이달의 그랩러 <span class="pill">'+(+TODAY.slice(5,7))+'월</span></h3>'+
+    '<div class="rpseg" role="group" aria-label="순위 기준" style="margin-top:0"><button data-act="rkatt" aria-pressed="'+(k==='days')+'">출석일</button><button data-act="rksend" aria-pressed="'+(k==='sends')+'">완등 수</button></div>';
+  if(!l.length)return h+'<p class="sub" style="margin:12px 0 0">이번 달 첫 '+(k==='days'?'출석':'완등')+'의 주인공이 되어 보세요.</p></div>';
+  var top=l.slice(0,5);
+  h+='<div class="rkl">'+top.map(function(r){var m=r.num===S.uid;return '<div class="'+(m?'me':'')+(r.rk<=3?' t'+r.rk:'')+'"><b>'+r.rk+'</b><span>'+esc(r.name)+(m?' <i class="pill acc">나</i>':'')+'</span><em>'+r[k]+unit+'</em></div>'}).join('')+
+    (me&&me.rk>top[top.length-1].rk&&top.indexOf(me)<0?'<div class="me sep"><b>'+me.rk+'</b><span>'+esc(me.name)+' <i class="pill acc">나</i></span><em>'+me[k]+unit+'</em></div>':'')+'</div>';
+  return h+'<p class="sub" style="margin:10px 0 0">'+esc(rkLine(me,l.length,cute))+' · 이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
 function feedInner(){
-  if(!S.feed&&!S.gym)return '';var h='';
+  if(!S.feed&&!S.gym&&!S.rank)return '';var h='';
   if(S.gym){var tg=Math.max(60,(S.gym.members||0)*8);var at=S.gym.attended||0;var pc=Math.min(100,Math.round(at/tg*100));
     h+='<div class="card chal"><h3>이달의 그랩온 챌린지 <span class="pill acc">'+pc+'%</span></h3><div style="font-weight:700">함께 '+tg+'회 출석 · 지금 '+at+'회</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sub">'+(at>=tg?'목표 달성! 다 같이 장악했어요':'목표까지 '+(tg-at)+'회 남았어요. 오늘 '+(S.gym.today||0)+'명이 출석했어요')+'</div></div>'}
+  h+=rkInner();
   if(S.feed){h+='<div class="card feed"><h3>오늘의 그랩 피드 <span class="pill">'+S.feed.length+'명 출석</span></h3>';
     if(!S.feed.length)h+='<p class="sub" style="margin:0">아직 아무도 출석하지 않았어요. 첫 번째 주인공이 되어 보세요.</p>';
     S.feed.forEach(function(r){var tm=r.checkin?new Date(+r.checkin).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';var det=[itemNames(r.items),r.top?'최고 '+r.top:'',r.sends?r.sends+'완등':''].filter(Boolean).join(' · ');
@@ -1263,6 +1293,7 @@ function feedInner(){
 function feedHtml(){return '<div id="feedbox">'+feedInner()+'</div>'}
 function paintFeed(){var el=document.getElementById('feedbox');if(el)el.innerHTML=feedInner()}
 function loadFeed(){if(S.isAdmin||!S.token)return;var m=TODAY.slice(0,7);
+  rpc('gb_rank',{p_token:S.token,p_from:m+'-01',p_to:monthDates(m).slice(-1)[0]}).then(function(r){S.rank=r||[];paintFeed()},function(){});
   rpc('gb_feed',{p_token:S.token,p_day:TODAY}).then(function(r){S.feed=r||[];paintFeed()},function(){});
   rpc('gb_gym_stats',{p_token:S.token,p_from:m+'-01',p_to:monthDates(m).slice(-1)[0]}).then(function(r){S.gym=r;paintFeed()},function(){})}
 
@@ -1724,6 +1755,7 @@ document.addEventListener('click',function(e){
   else if(a==='hvcal'||a==='hvweek'){S.hv=a==='hvweek'?'week':'cal';render(true)}
   else if(a==='wprev'||a==='wnext'){var wn=shiftDay((S.wk&&S.wk<weekStart(TODAY))?S.wk:weekStart(TODAY),a==='wnext'?7:-7);if(wn<'2020-01-01')return;S.wk=wn<weekStart(TODAY)?wn:null;render(true)}
   else if(a==='gorep'){flush();S.tab='history';S.hv='week';S.wk=el.dataset.w<weekStart(TODAY)?el.dataset.w:null;render();window.scrollTo(0,0)}
+  else if(a==='rkatt'||a==='rksend'){S.rk=a==='rksend'?'send':'att';paintFeed()}
   else if(a==='kudos'){var kt=el.dataset.to;rpc('gb_kudos_toggle',{p_token:S.token,p_day:TODAY,p_to:kt}).then(loadFeed,fail)}
   else if(a==='pushon'){enablePush()}
   else if(a==='pushchat'||a==='pushnotice'||a==='pushsound'){var pk=a==='pushchat'?'chat':a==='pushnotice'?'notice':'sound';var pv=!(pk==='chat'?S.push.chat:S.push[pk]!==false);if(!S.push.sub)return;var pa={p_token:S.token,p_endpoint:S.push.sub.endpoint};pa['p_'+pk]=pv;rpc('gb_push_prefs',pa).then(function(){S.push[pk]=pv;paintPush();toast((pk==='chat'?'채팅 알림':pk==='notice'?'공지 알림':'알림 소리')+(pv?' 켰어요':' 껐어요'))},function(er){paintPush();fail(er)})}
@@ -1895,7 +1927,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v61',reloading=false,pendingUpdate=false;
+var APP_V='gb-v62',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

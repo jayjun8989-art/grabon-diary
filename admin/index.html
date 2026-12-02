@@ -932,7 +932,7 @@ function topbar(){
 }
 function tabsHtml(){
   var role=activeRole();
-  var t=role==='admin'?[['members','회원'],['day','일간'],['view','회원 화면'],['mine','내 일지'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['timer','타이머'],['chat','채팅']];
+  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['timer','타이머'],['chat','채팅']];
   return '<nav class="tabs"><div class="in'+(t.length>5?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'</div></nav>';
 }
 function calendarHtml(map){
@@ -1003,20 +1003,24 @@ function memSub(id){var map=matrixCache[id]||{};var la=lastAtt(map);var un=Objec
   return countMonth(map,TODAY.slice(0,7))+'회 · '+attRate(map,TODAY.slice(0,7))+'% · '+(la?(daysAgo(la)===0?'오늘':daysAgo(la)+'일 전'):'기록 없음')+(un?' · 미확인 '+un:'')+(function(){var rm=S.roster.filter(function(x){return x.id===id})[0];var dl=rm&&rm.days_left;return (dl!=null&&+dl<=14)?(+dl<0?' · 만료':' · D-'+dl):''})()}
 function memFilter(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);var f=S.mf;
   if(S.msearch&&(m.name+' '+(m.no||'')).toLowerCase().indexOf(S.msearch.toLowerCase())<0)return false;
-  if(f==='today')return !!(map[TODAY]&&map[TODAY].attended);
+  if(f==='today')return !!(map[S.adate]&&map[S.adate].attended);
   if(f==='inactive')return !la||daysAgo(la)>=7;
   if(f==='unconf')return Object.keys(map).some(function(k){return needsConfirm(map[k])});
   if(f==='expiring')return m.days_left!=null&&+m.days_left<=7;
   return true}
-function memListHtml(){var l=S.roster.filter(memFilter).sort(function(a,b){return a.name.localeCompare(b.name,'ko')});
+function memListHtml(){var ds=S.adate,l=S.roster.filter(memFilter).map(function(m){return {m:m,e:(matrixCache[m.id]||{})[ds]||null}});
+  l.sort(function(a,b){return (b.e&&b.e.attended?1:0)-(a.e&&a.e.attended?1:0)||a.m.name.localeCompare(b.m.name,'ko')});
   if(!l.length)return '<p class="sub" style="margin-top:12px">'+(S.roster.length?'조건에 맞는 회원이 없어요.':'아직 등록한 회원이 없어요. 아래에서 회원번호와 이름을 등록하세요.')+'</p>';
-  return l.map(function(m){return '<button class="mem" data-mem="'+esc(m.id)+'"><span class="av">'+esc(m.name.charAt(0))+'</span><span class="t"><b>'+esc(m.name)+' <span class="sub">#'+esc(m.no||'')+(m.center?' · '+esc(m.center):'')+'</span>'+(m.claimed?'':' <span class="pill warn">첫 로그인 전</span>')+'</b><span id="ms-'+esc(m.id)+'">'+esc(memSub(m.id))+'</span></span><span>›</span></button>'}).join('')}
+  return l.map(function(r){var m=r.m,e=r.e,att=!!(e&&e.attended);
+    var det=e?[(e.official?'센터 출석':(att?'앱 출석':'기록만')),(+e.minutes?e.minutes+'분':''),(+e.kcal?e.kcal+'kcal':''),(e.topGrade||'')].filter(Boolean).join(' · '):'';
+    return '<div class="memrow"><button class="mem" data-mem="'+esc(m.id)+'"><span class="av" style="'+(att?'':'background:var(--soft);color:var(--mute)')+'">'+esc(m.name.charAt(0))+'</span><span class="t"><b>'+esc(m.name)+' <span class="sub">#'+esc(m.no||'')+(m.center?' · '+esc(m.center):'')+'</span>'+(m.claimed?'':' <span class="pill warn">첫 로그인 전</span>')+'</b><span id="ms-'+esc(m.id)+'">'+esc(memSub(m.id))+'</span>'+(det?'<span>'+esc((ds===TODAY?'오늘 ':pretty(ds)+' ')+det)+'</span>':'')+'</span></button>'+
+      (e&&e.official?'<button class="btn sm ghost" disabled>센터 출석</button>':'<button class="btn sm '+(att?'ghost':'acc')+'" data-act="qatt" data-id="'+esc(m.id)+'">'+(att?'출석 취소':'출석 처리')+'</button>')+'</div>'}).join('')}
 function avgRate(){var ym=TODAY.slice(0,7),sum=0,n=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};if(countMonth(map,ym)>0){sum+=attRate(map,ym);n++}});return n?Math.round(sum/n):0}
 function viewMembers(){
-  var tc=0,ic=0,uc=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);if(map[TODAY]&&map[TODAY].attended)tc++;if(!la||daysAgo(la)>=7)ic++;if(Object.keys(map).some(function(k){return needsConfirm(map[k])}))uc++});
+  var tc=0,ic=0,uc=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);if(map[S.adate]&&map[S.adate].attended)tc++;if(!la||daysAgo(la)>=7)ic++;if(Object.keys(map).some(function(k){return needsConfirm(map[k])}))uc++});
   var F=function(k,l){return '<button data-mf="'+k+'" aria-pressed="'+(S.mf===k)+'">'+l+'</button>'};
-  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>오늘 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+
-   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">목록: 이번 달 출석 횟수 · 출석률 · 마지막 출석</div><input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today','오늘 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>';
+  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>'+(S.adate===TODAY?'오늘':'이날')+' 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+
+   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">날짜를 바꾸면 그날 출석을 확인하고 바로 처리할 수 있어요</div>'+dayNav(S.adate,'adayprev','adaynext')+'<input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today',(S.adate===TODAY?'오늘':'이날')+' 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>'+hourChart();
   h+='<div class="card"><h3>회원 등록</h3><p class="sub" style="margin:0">회원은 <b>그랩온 회원관리 프로그램</b>에서만 등록하세요. 이용 중인 회원이 이 앱에 자동으로 나타나고, 이용권이 끝나고 7일이 지난 회원은 자동으로 빠져요. 재등록하면 다시 나타나요. 회원은 프로그램의 회원번호와 이름으로 로그인합니다. PIN은 없어요.</p></div>';
   return h;
 }
@@ -1079,7 +1083,7 @@ function render(fromMatrix){
   if(!S.session){$app.innerHTML=viewLogin()+sheetHtml();return}
   if(S.loading){$app.innerHTML=S.boot?splashHtml():topbar()+'<div class="card sub">불러오는 중…</div>'+tabsHtml()+sheetHtml();return}
   if(role==='admin'){
-    if(['members','day','view','mine','timer','chat'].indexOf(S.tab)<0)S.tab='members';
+    if(['members','view','mine','timer','chat'].indexOf(S.tab)<0)S.tab='members';
     body=S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
   }else{
     if(['today','history','timer','chat'].indexOf(S.tab)<0)S.tab='today';
@@ -1825,7 +1829,7 @@ document.addEventListener('click',function(e){
     [].forEach.call(el.parentNode.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===nv))});touched();return}
   if(el.dataset.tab){setTimeout(tgLoop,0);flush();S.tab=el.dataset.tab;S.draftKey='';if(S.tab==='history'||S.tab==='mine')loadLb();if(S.tab==='today'||S.tab==='view')loadFeed();if(S.tab==='chat'){chatReload()}if(S.isAdmin&&S.tab==='mine'){S.target='__admin';S.date=TODAY;S.month=TODAY.slice(0,7);watchTarget()}else if(S.isAdmin&&S.tab==='timer'){S.target=null;S.seq++;S.loading=false;render()}else if(S.isAdmin){S.target=null;S.seq++;S.loading=false;loadAll();render()}else{S.date=(S.tab==='today')?TODAY:S.date;render()}window.scrollTo(0,0);return}
   if(el.dataset.date){flush();S.date=el.dataset.date;S.draftKey='';render();var ed=document.getElementById('editor');if(ed)ed.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(el.dataset.mem){flush();S.target=el.dataset.mem;S.date=TODAY;S.month=TODAY.slice(0,7);watchTarget();window.scrollTo(0,0);return}
+  if(el.dataset.mem){flush();S.target=el.dataset.mem;S.date=S.adate;S.month=S.adate.slice(0,7);watchTarget();window.scrollTo(0,0);return}
   var a=el.dataset.act;
   if(a==='back'){flush();S.target=null;S.seq++;S.loading=false;S.confirmDel=false;loadAll();render()}
   else if(a==='dprev'||a==='dnext'){flush();var nd=shiftDay(S.date,a==='dnext'?1:-1);if(nd>TODAY)return;S.date=nd;S.draftKey='';S.month=nd.slice(0,7);render(true)}
@@ -2029,7 +2033,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v68',reloading=false,pendingUpdate=false;
+var APP_V='gb-v69',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

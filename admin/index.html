@@ -801,6 +801,10 @@ body.kbd .kk{bottom:0;z-index:40}
 .tbub2{justify-self:center;max-width:100%;background:rgba(0,0,0,.78);color:#fff;border-radius:99px;padding:8px 16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:bubin .25s ease both}
 @keyframes bubin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 .mas[data-mood=worry] svg{filter:saturate(.8)}.mas[data-mood=sad] svg{filter:saturate(.5) brightness(.96)}.mas[data-mood=cry] svg{filter:saturate(.3) brightness(.92)}
+.tgbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:0 14px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left}
+.tgbar b{flex:none;font-size:14px}.tgbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mute)}
+.tgbar em{flex:none;font-style:normal;font-size:20px;color:var(--mute)}.tgbar .dot{flex:none;position:static;margin:0}
+.tgfold{float:right;border:0;background:var(--soft);color:var(--mute);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:6px 12px;min-height:32px}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"></div></div>
@@ -1638,7 +1642,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&T.r
 var TGP=[['30/30',30,30,5],['40/20',40,20,6],['타바타',20,10,8],['45/15',45,15,5],['1분 버티기',60,30,4]];
 var TGW=[[0,'지금'],[10,'10분 뒤'],[30,'30분 뒤'],[60,'1시간 뒤']];
 var CHEER=['파이팅!','할 수 있다!','한 세트 더!','같이 가자!','굿!','다 왔다!'];
-function tgState(){return {rooms:[],off:0,rtt:1e9,rttAt:0,timer:null,busy:false,again:false,html:'',pre:0,w:0,at:'',title:null,told:{},cs:-1,csRoom:null,arm:null,ran:null}}
+function tgState(){return {open:false,rooms:[],off:0,rtt:1e9,rttAt:0,timer:null,busy:false,again:false,html:'',pre:0,w:0,at:'',title:null,told:{},cs:-1,csRoom:null,arm:null,ran:null}}
 var TG=tgState();
 function tgMine(){return TG.rooms.filter(function(r){return r.joined})[0]||null}
 function tgOpenRooms(){return TG.rooms.filter(function(r){return !r.joined})}
@@ -1679,7 +1683,7 @@ function tgRun(r){
   tgEnd();T.tgDone=null;T.saved=T.cfg;
   T.cfg={};for(var k in T.saved)T.cfg[k]=T.saved[k];
   T.cfg.work=r.work;T.cfg.rest=r.rest;T.cfg.sets=r.sets;T.cfg.manual=false;T.cfg.my=[r.title];T.cfg.ex=0;
-  T.tg=r.id;T.tgEnd=begin+total;T.tgN=r.members.length;T.tgOwn=!!r.own;T.rec=null;T.runId=(T.runId||0)+1;T.set=1;T.act=0;T.run=true;T.last=now;
+  TG.open=false;T.tg=r.id;T.tgEnd=begin+total;T.tgN=r.members.length;T.tgOwn=!!r.own;T.rec=null;T.runId=(T.runId||0)+1;T.set=1;T.act=0;T.run=true;T.last=now;
   if(T.cfg.full!==false)T.full=true;
   if(S.tab!=='timer'){flush();S.tab='timer';S.sheet=false;render();window.scrollTo(0,0)}
   if(now<begin){T.phase='ready';T.dur=(begin-now)/1000;T.end=begin;T.left=T.dur;T.lastSec=-1}
@@ -1692,7 +1696,7 @@ function tgRun(r){
 /* 내 원래 타이머 설정으로 되돌린다 */
 function tgEnd(){if(T.saved){T.cfg=T.saved;T.saved=null}T.tg=null}
 function tgCount(){var k=TODAY.slice(0,7),o={};try{o=JSON.parse(localStorage.getItem('gb_tgc'))||{}}catch(e){}if(o.m!==k)o={m:k,n:0};o.n++;try{localStorage.setItem('gb_tgc',JSON.stringify(o))}catch(e){}return o.n}
-function tgFinish(){var id=T.tg;if(!id)return;var m=tgMine();
+function tgFinish(){var id=T.tg;if(!id)return;TG.open=false;var m=tgMine();
   T.tgDone={name:tmrName(),sets:T.cfg.sets,n:T.tgN||1,min:Math.max(1,Math.round(T.act/60000)),k:tgCount(),re:(T.tgOwn&&m)?{title:m.title,work:m.work,rest:m.rest,sets:m.sets}:null};
   tgEnd();tmrPaint();
   TG.rooms=TG.rooms.filter(function(r){return r.id!==id});tgPaint()}
@@ -1707,10 +1711,10 @@ function tgOpenRoom(args,msg){if(tmrLocked()){toast('타이머를 초기화한 �
     try{localStorage.setItem('gb_tgt',title)}catch(e){}
     args={p_title:title,p_work:pr[1],p_rest:pr[2],p_sets:pr[3]};if(at)args.p_at=at;msg=at?'예약했어요':'방을 열었어요'}
   TG.at='';TG.w=0;
-  tgCall('gb_tg_open',args,function(){wake();toast(msg)})}
-function tgLeave(){var m=tgMine();var id=T.tg||(m&&m.id);if(!id)return;if(T.tg){tgEnd();tmrStop(false)}else unwake();
+  tgCall('gb_tg_open',args,function(){TG.open=true;wake();toast(msg)})}
+function tgLeave(){TG.open=false;var m=tgMine();var id=T.tg||(m&&m.id);if(!id)return;if(T.tg){tgEnd();tmrStop(false)}else unwake();
   TG.ran=id;TG.rooms=TG.rooms.filter(function(r){return r.id!==id});tgPaint(true);tgCall('gb_tg_leave',{p_id:id})}
-function tgStopAll(){var id=T.tg||(tgMine()||{}).id;if(!id)return;if(T.tg){tgEnd();tmrStop(false)}
+function tgStopAll(){TG.open=false;var id=T.tg||(tgMine()||{}).id;if(!id)return;if(T.tg){tgEnd();tmrStop(false)}
   TG.ran=id;TG.rooms=TG.rooms.filter(function(r){return r.id!==id});tgPaint(true);tgCall('gb_tg_close',{p_id:id})}
 /* 채팅방에 방 소식을 올린다 (방장이 직접 누를 때만) */
 function tgTell(){var m=tgMine();if(!m||TG.told[m.id])return;TG.told[m.id]=1;
@@ -1725,8 +1729,11 @@ function tgCheers(){var m=tgMine();if(!m){TG.cs=-1;TG.csRoom=null;return}
 function tgBubble(n,t){var b=document.getElementById('t-bubs');if(!b)return;var d=document.createElement('div');d.className='tbub2';d.textContent=n+': '+t;b.appendChild(d);while(b.children.length>3)b.removeChild(b.firstChild);buzz([30]);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4200)}
 function tgCheerBtns(){return CHEER.slice(0,4).map(function(c,i){return '<button type="button" data-act="tgcheer" data-ci="'+i+'">'+esc(c)+'</button>'}).join('')}
 function tgWho(r){return '<div class="tgwho">'+r.members.map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}
+function tgBar(){var m=tgMine(),l=tgOpenRooms(),t=m?m.title+' · '+m.members.length+'명 · '+tgSt(m):l.length?'열린 방 '+l.length+'개 · 참여하기':'같이 운동할 방 열기';
+  return '<button type="button" class="tgbar" data-act="tgtoggle" aria-expanded="false"><b>함께 타이머</b><span>'+esc(t)+'</span>'+((l.length&&!m)?'<i class="dot">●</i>':'')+'<em aria-hidden="true">›</em></button>'}
 function tgInner(){
-  var m=tgMine(),h='<div class="card tgcard"><h3>함께 타이머'+(m?' <span class="pill acc">'+m.members.length+'명</span>':'')+'</h3>';
+  if(!TG.open)return tgBar();
+  var m=tgMine(),h='<div class="card tgcard"><h3>함께 타이머'+(m?' <span class="pill acc">'+m.members.length+'명</span>':'')+'<button type="button" class="tgfold" data-act="tgtoggle" aria-expanded="true">접기</button></h3>';
   if(m){var boss=m.own||S.isAdmin,fut=tgFuture(m);
     h+='<div class="tgname">'+esc(m.title)+'</div><div class="sub">'+tgDesc(m)+' · '+esc(m.host)+'님의 방</div>'+tgWho(m);
     if(!m.start){h+=boss?'<button type="button" class="btn acc" data-act="tgstart">모두 시작</button><p class="sub">8초 뒤에 참여한 모든 폰이 함께 시작해요. 다 들어온 걸 확인하고 눌러 주세요.</p>':'<p class="tgwait">'+esc(m.host)+'님이 시작하면 함께 시작해요</p><p class="sub">소리가 나도록 이 화면을 켜 두세요.</p>'}
@@ -1845,7 +1852,8 @@ document.addEventListener('click',function(e){
   else if(a==='tskip'){if(T.tg){toast('함께 타이머는 건너뛸 수 없어요');return}if(T.phase==='idle'||T.phase==='done')return;if(!T.run){T.end=Date.now()}nextPhase();if(T.run)T.last=Date.now();tmrPaint()}
   else if(a==='treset'){if(T.tg||tgMine())tgLeave();else tmrStop(false)}
   else if(a==='tgopen'){tgOpenRoom()}
-  else if(a==='tgjoin'){if(tmrLocked()){toast('타이머를 초기화한 뒤에 참여해 주세요');return}TG.ran=null;tgCall('gb_tg_join',{p_id:+el.dataset.id},function(){wake();if(S.tab!=='timer'){flush();S.tab='timer';S.sheet=false;render();window.scrollTo(0,0)}})}
+  else if(a==='tgjoin'){if(tmrLocked()){toast('타이머를 초기화한 뒤에 참여해 주세요');return}TG.ran=null;tgCall('gb_tg_join',{p_id:+el.dataset.id},function(){TG.open=true;wake();if(S.tab!=='timer'){flush();S.tab='timer';S.sheet=false;render();window.scrollTo(0,0)}})}
+  else if(a==='tgtoggle'){TG.open=!TG.open;tgPaint(true)}
   else if(a==='tgpre'){TG.pre=+el.dataset.ci;tgPaint(true)}
   else if(a==='tgw'){TG.w=TGW[+el.dataset.ci][0];TG.at='';tgPaint(true)}
   else if(a==='tgtell'){tgTell()}
@@ -2021,7 +2029,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v67',reloading=false,pendingUpdate=false;
+var APP_V='gb-v68',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

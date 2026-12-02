@@ -806,6 +806,8 @@ body.kbd .kk{bottom:0;z-index:40}
 .tgbar em{flex:none;font-style:normal;font-size:20px;color:var(--mute)}.tgbar .dot{flex:none;position:static;margin:0}
 .tgfold{float:right;border:0;background:var(--soft);color:var(--mute);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:6px 12px;min-height:32px}
 .kv{display:grid}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.kv>div:first-child{border-top:0;padding-top:0}.kv span{color:var(--mute)}.kv b{text-align:right;overflow-wrap:anywhere}
+.nmb{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+[data-mem]{cursor:pointer}.rkl>div[data-mem]:active,.row2[data-mem]:active{background:var(--soft)}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"></div></div>
@@ -879,8 +881,10 @@ function watchTarget(){
   var uid=viewUid();S.days={};S.wk=null;S.draftKey='';S.draft=null;S.confirmDel=false;
   if(!uid){render();return}
   loadPass(uid);
-  var my=++S.seq;S.loading=true;render();
-  rpc('gb_days',{p_token:S.token,p_num:uid}).then(function(m){if(my!==S.seq)return;S.days=m||{};S.loading=false;S.boot=false;render()},function(e){S.loading=false;S.boot=false;fail(e);render()});
+  var my=++S.seq,cached=S.isAdmin&&uid!=='__admin'&&matrixCache[uid];
+  if(cached){S.days=JSON.parse(JSON.stringify(cached))}
+  S.loading=!cached;render();
+  rpc('gb_days',{p_token:S.token,p_num:uid}).then(function(m){if(my!==S.seq)return;S.days=m||{};S.loading=false;S.boot=false;var ae=document.activeElement;if(cached&&ae&&ae.closest&&ae.closest('#editor'))return;render()},function(e){S.loading=false;S.boot=false;fail(e);render()});
 }
 function ensureDraft(){
   var k=viewUid()+'|'+S.date;
@@ -1018,9 +1022,9 @@ function memListHtml(){var ds=S.adate,l=S.roster.filter(memFilter).map(function(
       (e&&e.official?'<button class="btn sm ghost" disabled>센터 출석</button>':'<button class="btn sm '+(att?'ghost':'acc')+'" data-act="qatt" data-id="'+esc(m.id)+'">'+(att?'출석 취소':'출석 처리')+'</button>')+'</div>'}).join('')}
 function avgRate(){var ym=TODAY.slice(0,7),sum=0,n=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};if(countMonth(map,ym)>0){sum+=attRate(map,ym);n++}});return n?Math.round(sum/n):0}
 function viewMembers(){
-  var tc=0,ic=0,uc=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);if(map[S.adate]&&map[S.adate].attended)tc++;if(!la||daysAgo(la)>=7)ic++;if(Object.keys(map).some(function(k){return needsConfirm(map[k])}))uc++});
+  var tc=0,ic=0,uc=0,ac=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);if(countMonth(map,TODAY.slice(0,7))>0)ac++;if(map[S.adate]&&map[S.adate].attended)tc++;if(!la||daysAgo(la)>=7)ic++;if(Object.keys(map).some(function(k){return needsConfirm(map[k])}))uc++});
   var F=function(k,l){return '<button data-mf="'+k+'" aria-pressed="'+(S.mf===k)+'">'+l+'</button>'};
-  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>'+(S.adate===TODAY?'오늘':'이날')+' 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+hourChart()+
+  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>'+(S.adate===TODAY?'오늘':'이날')+' 출석</span></div><div class="stat"><b>'+ac+'</b><span>이번 달 출석 회원</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+
    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">날짜를 바꾸면 그날 출석을 확인하고 바로 처리할 수 있어요</div>'+dayNav(S.adate,'adayprev','adaynext')+'<input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today',(S.adate===TODAY?'오늘':'이날')+' 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>';
   h+='<div class="card"><h3>회원 등록</h3><p class="sub" style="margin:0">회원은 <b>그랩온 회원관리 프로그램</b>에서만 등록하세요. 이용 중인 회원이 이 앱에 자동으로 나타나고, 이용권이 끝나고 7일이 지난 회원은 자동으로 빠져요. 재등록하면 다시 나타나요. 회원은 프로그램의 회원번호와 이름으로 로그인합니다. PIN은 없어요.</p></div>';
   return h;
@@ -1301,6 +1305,8 @@ function gradesHtml(d){var gs=d.grades||{},tot=sendCount(d);
 function applyGrades(d){var gs=d.grades||{},tot=0,top='';GR.forEach(function(g){var c=+gs[g[0]]||0;tot+=c;if(c>0)top=g[0]});d.sends=tot?String(tot):'';d.topGrade=top}
 function itemNames(items){var ks=Object.keys(items||{});return ks.slice(0,3).map(function(k){var v=items[k]||{};return itemName(k,v)+(+v.min?' '+v.min+'분':'')}).join(' · ')}
 /* ---------- 이달의 그랩러 (출석 · 완등 순위) ---------- */
+function nmHtml(num,name){return esc(name)}
+function rowMem(num){return S.isAdmin?' data-mem="'+esc(num)+'" role="button" tabindex="0"':''}
 function rkList(){var k=S.rk==='send'?'sends':'days',o=k==='days'?'sends':'days';
   var l=(S.rank||[]).filter(function(r){return r[k]>0}).sort(function(a,b){return b[k]-a[k]||b[o]-a[o]||a.name.localeCompare(b.name,'ko')});
   var prev=null,rk=0;l.forEach(function(r,i){if(r[k]!==prev){rk=i+1;prev=r[k]}r.rk=rk});return {l:l,k:k}}
@@ -1316,16 +1322,16 @@ function rkInner(){
     '<div class="rpseg" role="group" aria-label="순위 기준" style="margin-top:0"><button data-act="rkatt" aria-pressed="'+(k==='days')+'">출석일</button><button data-act="rksend" aria-pressed="'+(k==='sends')+'">완등 수</button></div>';
   if(!l.length)return h+'<p class="sub" style="margin:12px 0 0">이번 달 첫 '+(k==='days'?'출석':'완등')+'의 주인공이 되어 보세요.</p></div>';
   var top=l.slice(0,5);
-  h+='<div class="rkl">'+top.map(function(r){var m=r.num===S.uid;return '<div class="'+(m?'me':'')+(r.rk<=3?' t'+r.rk:'')+'"><b>'+r.rk+'</b><span>'+esc(r.name)+(m?' <i class="pill acc">나</i>':'')+'</span><em>'+r[k]+unit+'</em></div>'}).join('')+
-    (me&&me.rk>top[top.length-1].rk&&top.indexOf(me)<0?'<div class="me sep"><b>'+me.rk+'</b><span>'+esc(me.name)+' <i class="pill acc">나</i></span><em>'+me[k]+unit+'</em></div>':'')+'</div>';
+  h+='<div class="rkl">'+top.map(function(r){var m=r.num===S.uid;return '<div class="'+(m?'me':'')+(r.rk<=3?' t'+r.rk:'')+'"'+rowMem(r.num)+'><b>'+r.rk+'</b><span>'+nmHtml(r.num,r.name)+(m?' <i class="pill acc">나</i>':'')+'</span><em>'+r[k]+unit+'</em></div>'}).join('')+
+    (me&&me.rk>top[top.length-1].rk&&top.indexOf(me)<0?'<div class="me sep"'+rowMem(me.num)+'><b>'+me.rk+'</b><span>'+nmHtml(me.num,me.name)+' <i class="pill acc">나</i></span><em>'+me[k]+unit+'</em></div>':'')+'</div>';
   return h+'<p class="sub" style="margin:10px 0 0">'+(S.isAdmin?'':esc(rkLine(me,l.length,cute))+' · ')+'이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
 function feedInner(){
-  if(!S.feed&&!S.gym&&!S.rank)return '';var h='';
+  if(!S.feed&&!S.gym&&!S.rank)return S.isAdmin?'<div class="card sub">불러오는 중…</div>':'';var h='';
   h+=rkInner();
   if(S.feed){h+='<div class="card feed"><h3>오늘의 그랩 피드 <span class="pill">'+S.feed.length+'명 출석</span></h3>';
     if(!S.feed.length)h+='<p class="sub" style="margin:0">아직 아무도 출석하지 않았어요. 첫 번째 주인공이 되어 보세요.</p>';
     S.feed.forEach(function(r){var tm=r.checkin?new Date(+r.checkin).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';var det=[itemNames(r.items),r.top?'최고 '+r.top:'',r.sends?r.sends+'완등':''].filter(Boolean).join(' · ');
-      var me=r.num===S.uid;h+='<div class="row2"><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;flex:none">'+esc(r.name.charAt(0))+'</span><span class="t"><b>'+esc(r.name)+(me?' <span class="pill acc">나</span>':'')+'</b><span>'+esc(tm+(det?' · '+det:''))+'</span></span>'+((me||S.isAdmin)?'<span class="sub">응원 '+(r.kudos||0)+'</span>':'<button class="kd" data-act="kudos" data-to="'+esc(r.num)+'" aria-pressed="'+(!!r.mine)+'">응원 '+(r.kudos||0)+'</button>')+'</div>'});
+      var me=r.num===S.uid;h+='<div class="row2"'+rowMem(r.num)+'><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;flex:none">'+esc(r.name.charAt(0))+'</span><span class="t"><b>'+nmHtml(r.num,r.name)+(me?' <span class="pill acc">나</span>':'')+'</b><span>'+esc(tm+(det?' · '+det:''))+'</span></span>'+((me||S.isAdmin)?'<span class="sub">응원 '+(r.kudos||0)+'</span>':'<button class="kd" data-act="kudos" data-to="'+esc(r.num)+'" aria-pressed="'+(!!r.mine)+'">응원 '+(r.kudos||0)+'</button>')+'</div>'});
     h+='</div>'}
   return h}
 function feedHtml(){return '<div id="feedbox">'+feedInner()+'</div>'}
@@ -1835,7 +1841,7 @@ document.addEventListener('click',function(e){
     [].forEach.call(el.parentNode.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===nv))});touched();return}
   if(el.dataset.tab){if((el.dataset.tab==='timer'||el.dataset.tab==='today')&&Date.now()-(TG.at||0)>5000){TG.at=Date.now();setTimeout(tgLoop,0)}flush();S.tab=el.dataset.tab;S.draftKey='';if(S.tab==='today'||S.tab==='view')loadFeed();if(S.tab==='chat'){chatReload()}if(S.isAdmin&&S.tab==='mine'){S.target='__admin';S.date=TODAY;S.month=TODAY.slice(0,7);watchTarget()}else if(S.isAdmin&&S.tab==='timer'){S.target=null;S.seq++;S.loading=false;render()}else if(S.isAdmin){S.target=null;S.seq++;S.loading=false;loadAll();render()}else{S.date=(S.tab==='today')?TODAY:S.date;render()}window.scrollTo(0,0);return}
   if(el.dataset.date){flush();S.date=el.dataset.date;S.draftKey='';render();var ed=document.getElementById('editor');if(ed)ed.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(el.dataset.mem){flush();S.target=el.dataset.mem;S.date=S.adate;S.month=S.adate.slice(0,7);watchTarget();window.scrollTo(0,0);return}
+  if(el.dataset.mem){flush();if(S.isAdmin)S.tab='members';S.target=el.dataset.mem;S.date=S.adate;S.month=S.adate.slice(0,7);watchTarget();window.scrollTo(0,0);return}
   var a=el.dataset.act;
   if(a==='back'){flush();S.target=null;S.seq++;S.loading=false;S.confirmDel=false;loadAll();render()}
   else if(a==='dprev'||a==='dnext'){flush();var nd=shiftDay(S.date,a==='dnext'?1:-1);if(nd>TODAY)return;S.date=nd;S.draftKey='';S.month=nd.slice(0,7);render(true)}
@@ -1925,7 +1931,7 @@ function onLogin(token,sess){
   S.token=token;S.session=sess;S.isAdmin=!!sess.admin;S.uid=sess.admin?'__admin':sess.num;S.me=sess.admin?null:{name:sess.name};
   try{localStorage.setItem(TOKKEY,token)}catch(e){}
   S.target=null;S.date=TODAY;S.adate=TODAY;S.draftKey='';S.ready=true;S.chat=chatState();TG=tgState();chatLoop();setTimeout(tgLoop,0);
-  var goChat=/[?&]tab=chat/.test(location.search);var lv=!goChat&&viewLoad();if(lv){viewRestore(lv)}else if(S.isAdmin){S.tab=goChat?'chat':'members';if(goChat)chatReload();render();loadAll()}else{S.tab=goChat?'chat':'today';if(goChat)chatReload();watchTarget();loadFeed()}if(S.isAdmin)S.boot=false;loadPush();tmrFlushLog();
+  var goChat=/[?&]tab=chat/.test(location.search);var lv=!goChat&&viewLoad();if(lv){viewRestore(lv)}else if(S.isAdmin){S.tab=goChat?'chat':'members';if(goChat)chatReload();render();loadAll()}else{S.tab=goChat?'chat':'today';if(goChat)chatReload();watchTarget();loadFeed()}if(S.isAdmin){S.boot=false;loadFeed()}loadPush();tmrFlushLog();
 }
 function forceLogout(){S.boot=false;
   clearTimeout(S.chat.timer);rtStop();S.chat=chatState();clearTimeout(TG.timer);if(T.tg)tmrStop(false);TG=tgState();
@@ -2039,7 +2045,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v71',reloading=false,pendingUpdate=false;
+var APP_V='gb-v72',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

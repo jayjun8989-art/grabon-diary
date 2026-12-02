@@ -1298,8 +1298,8 @@ function rkInner(){
   return h+'<p class="sub" style="margin:10px 0 0">'+(S.isAdmin?'':esc(rkLine(me,l.length,cute))+' · ')+'이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
 function feedInner(){
   if(!S.feed&&!S.gym&&!S.rank)return '';var h='';
-  if(S.gym){var tg=Math.max(60,(S.gym.members||0)*8);var at=S.gym.attended||0;var pc=Math.min(100,Math.round(at/tg*100));
-    h+='<div class="card chal"><h3>이달의 그랩온 챌린지 <span class="pill acc">'+pc+'%</span></h3><div style="font-weight:700">함께 '+tg+'회 출석 · 지금 '+at+'회</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sub">'+(at>=tg?'목표 달성! 다 같이 장악했어요':'목표까지 '+(tg-at)+'회 남았어요. 오늘 '+(S.gym.today||0)+'명이 출석했어요')+'</div></div>'}
+  if(S.gym){var pv=S.gym.prev||0,tg=pv>0?Math.max(30,Math.ceil(pv*1.05/10)*10):Math.max(60,(S.gym.members||0)*2);var at=S.gym.attended||0;var pc=Math.min(100,Math.round(at/tg*100));
+    h+='<div class="card chal"><h3>이달의 그랩온 챌린지 <span class="pill acc">'+pc+'%</span></h3><div style="font-weight:700">함께 '+tg+'회 출석 · 지금 '+at+'회</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sub">'+(at>=tg?'목표 달성! 다 같이 장악했어요':'목표까지 '+(tg-at)+'회 남았어요. 오늘 '+(S.gym.today||0)+'명이 출석했어요')+(pv?' · 지난달은 '+pv+'회였어요':'')+'</div></div>'}
   h+=rkInner();
   if(S.feed){h+='<div class="card feed"><h3>오늘의 그랩 피드 <span class="pill">'+S.feed.length+'명 출석</span></h3>';
     if(!S.feed.length)h+='<p class="sub" style="margin:0">아직 아무도 출석하지 않았어요. 첫 번째 주인공이 되어 보세요.</p>';
@@ -2004,7 +2004,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v64',reloading=false,pendingUpdate=false;
+var APP_V='gb-v65',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

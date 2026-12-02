@@ -805,6 +805,7 @@ body.kbd .kk{bottom:0;z-index:40}
 .tgbar b{flex:none;font-size:14px}.tgbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mute)}
 .tgbar em{flex:none;font-style:normal;font-size:20px;color:var(--mute)}.tgbar .dot{flex:none;position:static;margin:0}
 .tgfold{float:right;border:0;background:var(--soft);color:var(--mute);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:6px 12px;min-height:32px}
+.kv{display:grid}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.kv>div:first-child{border-top:0;padding-top:0}.kv span{color:var(--mute)}.kv b{text-align:right;overflow-wrap:anywhere}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"></div></div>
@@ -1019,14 +1020,18 @@ function avgRate(){var ym=TODAY.slice(0,7),sum=0,n=0;S.roster.forEach(function(m
 function viewMembers(){
   var tc=0,ic=0,uc=0;S.roster.forEach(function(m){var map=matrixCache[m.id]||{};var la=lastAtt(map);if(map[S.adate]&&map[S.adate].attended)tc++;if(!la||daysAgo(la)>=7)ic++;if(Object.keys(map).some(function(k){return needsConfirm(map[k])}))uc++});
   var F=function(k,l){return '<button data-mf="'+k+'" aria-pressed="'+(S.mf===k)+'">'+l+'</button>'};
-  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>'+(S.adate===TODAY?'오늘':'이날')+' 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+
-   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">날짜를 바꾸면 그날 출석을 확인하고 바로 처리할 수 있어요</div>'+dayNav(S.adate,'adayprev','adaynext')+'<input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today',(S.adate===TODAY?'오늘':'이날')+' 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>'+hourChart();
+  var h='<h2>회원 관리</h2>'+noticeHtml()+'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>'+tc+'</b><span>'+(S.adate===TODAY?'오늘':'이날')+' 출석</span></div><div class="stat"><b>'+avgRate()+'%</b><span>평균 출석률</span></div><div class="stat"><b>'+ic+'</b><span>7일 이상 미출석</span></div><div class="stat"><b>'+uc+'</b><span>본인 확인 대기</span></div></div>'+hourChart()+
+   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn acc sm" data-act="newnotice" style="flex:1">공지 올리기</button></div><div class="sub" style="margin:14px 0 -4px">날짜를 바꾸면 그날 출석을 확인하고 바로 처리할 수 있어요</div>'+dayNav(S.adate,'adayprev','adaynext')+'<input id="m-search" type="text" placeholder="이름 또는 회원번호 검색" value="'+esc(S.msearch)+'" style="margin-top:12px"><div class="filt">'+F('all','전체 '+S.roster.length)+F('today',(S.adate===TODAY?'오늘':'이날')+' 출석')+F('inactive','7일 미출석')+F('unconf','확인 대기')+F('expiring','만료 임박')+'</div><div id="mlist">'+memListHtml()+'</div>';
   h+='<div class="card"><h3>회원 등록</h3><p class="sub" style="margin:0">회원은 <b>그랩온 회원관리 프로그램</b>에서만 등록하세요. 이용 중인 회원이 이 앱에 자동으로 나타나고, 이용권이 끝나고 7일이 지난 회원은 자동으로 빠져요. 재등록하면 다시 나타나요. 회원은 프로그램의 회원번호와 이름으로 로그인합니다. PIN은 없어요.</p></div>';
   return h;
 }
+function memInfoHtml(m){var map=matrixCache[m.id]||{},ym=TODAY.slice(0,7),la=lastAtt(map),un=Object.keys(map).filter(function(k){return needsConfirm(map[k])}).length;
+  var rows=[['회원번호','#'+(m.no||'')],['센터',m.center||'-'],['앱 사용',m.claimed?'사용 중':'첫 로그인 전'],['이번 달 출석',countMonth(map,ym)+'회 · '+attRate(map,ym)+'%'],['마지막 출석',la?(daysAgo(la)===0?'오늘':daysAgo(la)+'일 전 · '+pretty(la)):'기록 없음']];
+  if(un)rows.push(['본인 확인 대기',un+'건']);
+  return '<div class="card"><h3>회원 정보</h3><div class="kv">'+rows.map(function(r){return '<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join('')+'</div></div>'}
 function viewMember(){
   var m=S.roster.filter(function(x){return x.id===S.target})[0]||{name:'회원'};
-  return '<button class="btn ghost sm" data-act="back">‹ 회원 목록</button><h2>'+esc(m.name)+'</h2>'+passHtml()+'<div class="sub" style="margin-top:12px">회원이 오늘 화면에서 보는 모습이에요</div>'+heroHtml()+'<div class="dsk2"><div>'+histPane(S.days)+'</div><div>'+dayNav(S.date,'dprev','dnext')+'<div class="sub" style="margin-top:10px">관리자 수정 가능</div>'+editorHtml()+'</div></div>'+
+  return '<button class="btn ghost sm" data-act="back">‹ 회원 목록</button><h2>'+esc(m.name)+'</h2>'+memInfoHtml(m)+passHtml()+'<div class="sub" style="margin-top:12px">회원이 오늘 화면에서 보는 모습이에요</div>'+heroHtml()+'<div class="dsk2"><div>'+histPane(S.days)+'</div><div>'+dayNav(S.date,'dprev','dnext')+'<div class="sub" style="margin-top:10px">관리자 수정 가능</div>'+editorHtml()+'</div></div>'+
    '<div class="card"><h3>회원 정보 관리 <span class="pill">#'+esc(m.no||'')+'</span></h3><p class="sub" style="margin:0 0 10px">이름, 센터, 회원 정보는 그랩온 회원관리 프로그램에서 바꿔요.</p><div style="display:grid;gap:8px"><button class="btn ghost" data-act="resetpin">이 회원 기기 로그아웃시키기 (분실 시)</button></div></div>';
 }
 var matrixCache={};var matrixUnsubs=[];
@@ -2033,7 +2038,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v69',reloading=false,pendingUpdate=false;
+var APP_V='gb-v70',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

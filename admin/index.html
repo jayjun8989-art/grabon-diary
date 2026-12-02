@@ -808,6 +808,7 @@ body.kbd .kk{bottom:0;z-index:40}
 .kv{display:grid}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.kv>div:first-child{border-top:0;padding-top:0}.kv span{color:var(--mute)}.kv b{text-align:right;overflow-wrap:anywhere}
 .nmb{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 [data-mem]{cursor:pointer}.rkl>div[data-mem]:active,.row2[data-mem]:active{background:var(--soft)}
+.logo,html[data-skin="cute"] .logo{width:56px!important;height:56px!important;border-radius:50%!important;background:transparent!important;object-fit:contain!important}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"></div></div>
@@ -2045,7 +2046,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v72',reloading=false,pendingUpdate=false;
+var APP_V='gb-v73',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

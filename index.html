@@ -810,6 +810,13 @@ body.kbd .kk{bottom:0;z-index:40}
 .nmb{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 [data-mem]{cursor:pointer}.rkl>div[data-mem]:active,.row2[data-mem]:active{background:var(--soft)}
 .logo,html[data-skin="cute"] .logo{width:56px!important;height:56px!important;border-radius:50%!important;background:transparent!important;object-fit:contain!important}
+.xrow,.xadd{flex-wrap:wrap}
+.xrow{padding-top:10px;border-top:1px solid var(--line)}
+.xrow textarea.xn,.xadd textarea#n-name{flex:1 0 100%;width:100%;margin:0;min-height:50px!important;resize:none;overflow:hidden;line-height:1.45;padding-top:12px;padding-bottom:12px;overflow-wrap:anywhere}
+.xrow .xm,.xrow .xs{flex:1 1 0;width:auto}
+.xadd #n-min{flex:1 1 0;width:auto}
+.trow b,.rpx b{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+.rpx>div>div{flex-wrap:wrap}
 </style>
 </head><body>
 <div class="wrap" id="app"><div class="splash"></div></div>
@@ -971,8 +978,8 @@ function editorHtml(){
     (d.attended&&!admin&&(S.postedDay!==S.date||S.brag)?'<div class="qr" style="margin:12px 0 0">'+(S.postedDay!==S.date?'<button data-act="hello">채팅방에 출석 인사 남기기</button>':'')+(S.brag?'<button data-act="brag">'+S.brag+' 자랑하기</button>':'')+'</div>':'')+'</div>';
   h+='<div class="card"><h3>오늘 한 운동</h3>';
   Object.keys(d.items).forEach(function(k){var v=d.items[k]||{};
-    h+='<div class="xrow"><input class="xn" type="text" aria-label="운동 이름" data-i="'+k+'.name" value="'+esc(itemName(k,v))+'"><input class="xm" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="'+esc(itemName(k,v))+' 시간(분)" data-i="'+k+'.min" value="'+esc(v.min)+'"><input class="xs" type="text" inputmode="numeric" maxlength="6" placeholder="세트" aria-label="'+esc(itemName(k,v))+' 세트" data-i="'+k+'.set" value="'+esc(v.set)+'"><button type="button" class="xd" data-idel="'+k+'" aria-label="'+esc(itemName(k,v))+' 삭제">×</button></div>'});
-  h+='<div class="xadd"><input id="n-name" type="text" placeholder="운동 이름 (예: 볼더링)" aria-label="새 운동 이름"><input id="n-min" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="새 운동 시간(분)"><button type="button" class="btn acc sm" data-act="iadd">추가</button></div>';
+    h+='<div class="xrow"><textarea class="xn xgrow" rows="1" aria-label="운동 이름" data-i="'+k+'.name">'+esc(itemName(k,v))+'</textarea><input class="xm" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="'+esc(itemName(k,v))+' 시간(분)" data-i="'+k+'.min" value="'+esc(v.min)+'"><input class="xs" type="text" inputmode="numeric" maxlength="6" placeholder="세트" aria-label="'+esc(itemName(k,v))+' 세트" data-i="'+k+'.set" value="'+esc(v.set)+'"><button type="button" class="xd" data-idel="'+k+'" aria-label="'+esc(itemName(k,v))+' 삭제">×</button></div>'});
+  h+='<div class="xadd"><textarea id="n-name" class="xgrow" rows="1" placeholder="운동 이름 (예: 볼더링)" aria-label="새 운동 이름"></textarea><input id="n-min" type="number" inputmode="numeric" min="0" placeholder="분" aria-label="새 운동 시간(분)"><button type="button" class="btn acc sm" data-act="iadd">추가</button></div>';
   h+='<div class="sumbox" id="sumbox">'+sumHtml(d)+'</div></div>';
   h+=gradesHtml(d);
   h+=timerCardHtml(d);
@@ -1088,6 +1095,11 @@ function viewRestore(v){
     loadAll()
   }else{watchTarget();loadFeed()}}
 function splashHtml(){return '<div class="splash"><img alt="掌握" src="'+HERO+'"></div>'}
+function growOne(t){t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'}
+function growXn(){var l=document.querySelectorAll('textarea.xgrow');for(var i=0;i<l.length;i++)growOne(l[i])}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('xgrow'))growOne(t)});
+document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&!e.isComposing&&t&&t.classList&&t.classList.contains('xn')){e.preventDefault();t.blur()}});
+window.addEventListener('resize',growXn);
 function render(fromMatrix){
   if(!S.ready){return}
   document.body.classList.toggle('dark-login',!S.session);
@@ -1110,6 +1122,7 @@ function render(fromMatrix){
   if(S.tab!=='timer'){T.full=false;document.body.classList.remove('tfullon')}
   viewSave();document.documentElement.classList.toggle('noptr',S.tab==='timer'||T.run);
   if(S.tab==='timer')tmrPaint();
+  growXn();
   if(fromMatrix)window.scrollTo(0,sy);
 }
 
@@ -2047,7 +2060,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v75',reloading=false,pendingUpdate=false;
+var APP_V='gb-v76',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

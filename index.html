@@ -1114,6 +1114,8 @@ function calFrame(on){
   if(CALF)CALF.hidden=!on;
   document.documentElement.classList.toggle('calon',!!on);
 }
+// 아이폰 사파리는 창 속의 창(iframe)을 제멋대로 늘려 화면이 잘린다. 타임트리를 온전한 한 화면으로 연다 (홈 화면 앱은 로그인이 끊기므로 그대로 안에서 연다)
+function calFull(){return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.innerWidth<960}
 function calDrop(){if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
   // 직원 로그인으로 받은 타임트리 로그인도 이 기기에서 함께 푼다
   try{if(localStorage.getItem('cal.viaStaff')==='true'){localStorage.removeItem('grabon-calendar-auth');localStorage.setItem('cal.viaStaff','false')}}catch(e){}}
@@ -1128,6 +1130,7 @@ function render(fromMatrix){
     body=S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
   }else{
     if(['today','history','timer','chat'].concat(isStaff()?['cal']:[]).indexOf(S.tab)<0)S.tab='today';
+    if(S.tab==='cal'&&calFull())S.tab='today';
     body=S.tab==='cal'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='history'?viewHistory():viewToday();
   }
   $app.setAttribute('data-view',S.tab);
@@ -1873,6 +1876,7 @@ document.addEventListener('click',function(e){
     var cur=k.indexOf('cond.')===0?S.draft.cond[k.slice(5)]:S.draft[k];var nv=cur===v?0:v;
     if(k.indexOf('cond.')===0)S.draft.cond[k.slice(5)]=nv;else S.draft[k]=nv;
     [].forEach.call(el.parentNode.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===nv))});touched();return}
+  if(el.dataset.tab==='cal'&&calFull()){var wait=S.timer?900:0;flush();setTimeout(function(){location.assign('/grabon-calendar/?from=coach')},wait);return}
   if(el.dataset.tab){if((el.dataset.tab==='timer'||el.dataset.tab==='today')&&Date.now()-(TG.at||0)>5000){TG.at=Date.now();setTimeout(tgLoop,0)}flush();S.tab=el.dataset.tab;S.draftKey='';if(S.tab==='today'||S.tab==='view')loadFeed();if(S.tab==='chat'){chatReload()}if(S.isAdmin&&S.tab==='mine'){S.target='__admin';S.date=TODAY;S.month=TODAY.slice(0,7);watchTarget()}else if(S.isAdmin&&S.tab==='timer'){S.target=null;S.seq++;S.loading=false;render()}else if(S.isAdmin){S.target=null;S.seq++;S.loading=false;loadAll();render()}else{S.date=(S.tab==='today')?TODAY:S.date;render()}window.scrollTo(0,0);return}
   if(el.dataset.date){flush();S.date=el.dataset.date;S.draftKey='';render();var ed=document.getElementById('editor');if(ed)ed.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(el.dataset.mem){flush();if(S.isAdmin)S.tab='members';S.target=el.dataset.mem;S.date=S.adate;S.month=S.adate.slice(0,7);watchTarget();window.scrollTo(0,0);return}
@@ -2097,7 +2101,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v81',reloading=false,pendingUpdate=false;
+var APP_V='gb-v82',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

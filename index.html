@@ -75,11 +75,11 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.7}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
   padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));z-index:5}
 nav.tabs .in{display:flex;gap:6px;width:100%;max-width:640px}
-#calf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
+#calf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:1px;min-width:100%;max-width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
 #calf[hidden]{display:none}
 html.calon,html.calon body{background:#111;overflow:hidden;overscroll-behavior:none}
-html.calon body{position:fixed;left:0;top:0;right:0;bottom:0}html.calon nav.tabs{touch-action:none}
-@media (min-width:960px){#calf{left:204px;width:calc(100% - 204px);top:0;height:100%}}
+html.calon nav.tabs{touch-action:none}
+@media (min-width:960px){#calf{left:204px;min-width:calc(100% - 204px);max-width:calc(100% - 204px);top:0;height:100%}}
 nav.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--mute)}
 nav.tabs button[aria-current=page]{background:var(--soft);color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -1110,7 +1110,7 @@ window.addEventListener('resize',growXn);
 function isStaff(){return !S.isAdmin&&!!(S.me&&S.me.staff)}
 var CALF=null;
 function calFrame(on){
-  if(on&&!CALF){CALF=document.createElement('iframe');CALF.id='calf';CALF.title='GRABON 타임트리';CALF.src='/grabon-calendar/?embed=1';document.body.appendChild(CALF)}
+  if(on&&!CALF){CALF=document.createElement('iframe');CALF.id='calf';CALF.title='GRABON 타임트리';CALF.setAttribute('scrolling','no');CALF.src='/grabon-calendar/?embed=1';document.body.appendChild(CALF)}
   if(CALF)CALF.hidden=!on;
   document.documentElement.classList.toggle('calon',!!on);
 }
@@ -2097,7 +2097,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v80',reloading=false,pendingUpdate=false;
+var APP_V='gb-v81',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

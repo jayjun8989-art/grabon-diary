@@ -1115,7 +1115,10 @@ function calFrame(on){
   document.documentElement.classList.toggle('calon',!!on);
 }
 // 아이폰 사파리는 창 속의 창(iframe)을 제멋대로 늘려 화면이 잘린다. 타임트리를 온전한 한 화면으로 연다 (홈 화면 앱은 로그인이 끊기므로 그대로 안에서 연다)
-function calFull(){return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.innerWidth<960}
+// 새로 홈 화면에 추가한 앱(?app=2)은 타임트리 주소까지 앱 범위라 로그인이 이어진다
+try{if(navigator.standalone&&/[?&]app=2/.test(location.search))localStorage.setItem('gb_scope_all','1')}catch(e){}
+function calFull(){var all=false;try{all=localStorage.getItem('gb_scope_all')==='1'}catch(e){}
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)&&(!navigator.standalone||all)&&window.innerWidth<960}
 function calDrop(){if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
   // 직원 로그인으로 받은 타임트리 로그인도 이 기기에서 함께 푼다
   try{if(localStorage.getItem('cal.viaStaff')==='true'){localStorage.removeItem('grabon-calendar-auth');localStorage.setItem('cal.viaStaff','false')}}catch(e){}}
@@ -1494,7 +1497,7 @@ function pushInner(){var P=S.push;var ios=/iphone|ipad|ipod/i.test(navigator.use
   else if(P.perm==='denied'){h+='<p style="margin:0">알림이 차단되어 있어요. 폰 설정에서 GRABON 알림을 허용해 주세요.</p>'}
   else if(!P.on){h+='<p class="sub" style="margin:0 0 10px">공지가 올라오면 앱을 닫아 둬도 알려 드려요.</p><button class="btn acc" data-act="pushon">알림 켜기</button>'}
   else{h+='<p style="margin:0 0 12px"><b>알림이 켜져 있어요.</b> <span class="sub">앱을 닫아 둬도 폰 상단 상태바에 떠요.</span></p>'+
-    '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushnotice"'+(P.notice!==false?' checked':'')+'>공지 알림</label>'+
+    '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushnotice"'+(P.notice!==false?' checked':'')+'>'+(isStaff()||S.isAdmin?'공지 · 일정 등록/변경 알림':'공지 알림')+'</label>'+
     '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushchat"'+(P.chat?' checked':'')+'>채팅 새 글 알림</label>'+
     '<label class="check" style="margin-bottom:6px"><input type="checkbox" data-act="pushsound"'+(P.sound!==false?' checked':'')+'>알림 소리</label>'+
     '<p class="sub" style="margin:0 0 14px">소리를 끄면 상태바에만 조용히 표시돼요.</p><button class="btn ghost sm" data-act="pushoff">알림 전체 끄기</button>'}
@@ -2101,7 +2104,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v82',reloading=false,pendingUpdate=false;
+var APP_V='gb-v83',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

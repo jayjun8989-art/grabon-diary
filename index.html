@@ -952,7 +952,7 @@ function topbar(){
 function tabsHtml(){
   var role=activeRole();
   var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
-  return '<nav class="tabs"><div class="in'+(t.length>5?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'</div></nav>';
+  return '<nav class="tabs"><div class="in'+(t.length>4?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'<button data-act="sheet" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정</button></div></nav>';
 }
 function calendarHtml(map){
   var p=S.month.split('-');var first=new Date(+p[0],+p[1]-1,1).getDay();var ds=monthDates(S.month);
@@ -1138,7 +1138,7 @@ function render(fromMatrix){
   }
   $app.setAttribute('data-view',S.tab);
   var sy=window.scrollY;
-  $app.innerHTML=(S.tab==='cal'?'':topbar()+body+((S.tab==='today'||(S.tab==='members'&&!S.target))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
+  $app.innerHTML=(S.tab==='cal'?'':topbar()+body+((!S.sheet&&(S.tab==='today'||(S.tab==='members'&&!S.target)))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
   calFrame(S.tab==='cal');
   if(role==='admin'&&!S.target&&S.tab==='members')paintMemberStats();
   var tn=document.querySelector('nav.tabs');if(tn)document.documentElement.style.setProperty('--tabh',tn.offsetHeight+'px');
@@ -1493,7 +1493,7 @@ function u8(b64){var p='='.repeat((4-b64.length%4)%4);var r=atob((b64+p).replace
 function pushInner(){var P=S.push;var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
   var h='<div class="card"><h3>알림</h3>';
   if(!P.ready)return h+'<p class="sub" style="margin:0">확인 중…</p></div>';
-  if(!P.sup){h+='<p style="margin:0">'+(ios&&!isStandalone()?'아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 켤 수 있어요. 위의 설치 방법으로 추가한 뒤 앱에서 다시 열어 주세요.':'이 브라우저는 알림을 지원하지 않아요.')+'</p>'}
+  if(!P.sup){h+='<p style="margin:0">'+(ios&&!isStandalone()?'아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 켤 수 있어요. 사파리 아래 <b>공유 버튼 → 홈 화면에 추가</b> 후, 새 아이콘으로 열어 이 설정에서 켜 주세요.':'이 브라우저는 알림을 지원하지 않아요.')+'</p>'}
   else if(P.perm==='denied'){h+='<p style="margin:0">알림이 차단되어 있어요. 폰 설정에서 GRABON 알림을 허용해 주세요.</p>'}
   else if(!P.on){h+='<p class="sub" style="margin:0 0 10px">공지가 올라오면 앱을 닫아 둬도 알려 드려요.</p><button class="btn acc" data-act="pushon">알림 켜기</button>'}
   else{h+='<p style="margin:0 0 12px"><b>알림이 켜져 있어요.</b> <span class="sub">앱을 닫아 둬도 폰 상단 상태바에 떠요.</span></p>'+
@@ -2086,7 +2086,7 @@ function saveLoginNo(btn){var a=String(S.no1||'').trim(),b=String(S.no2||'').tri
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='no-new')S.no1=t.value;else if(t&&t.id==='no-again')S.no2=t.value});
 function sheetHtml(){if(!S.sheet)return '';var k=skin(),p=palOf(k),f=fsLevel();
   var seg=function(items,cur,attr){return '<div class="seg3">'+items.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>'}).join('')+'</div>'};
-  return '<div class="sheet" data-act="sheetclose"><div class="sp" role="dialog" aria-label="설정"><div class="sphd"><b>설정</b><button class="btn ghost sm" data-act="sheetclose">닫기</button></div>'+loginNoHtml()+
+  return '<div class="sheet" data-act="sheetclose"><div class="sp" role="dialog" aria-label="설정"><div class="sphd"><b>설정</b><button class="btn ghost sm" data-act="sheetclose">닫기</button></div>'+(S.token?pushHtml():'')+loginNoHtml()+
    '<div class="splab">분위기</div>'+seg([['cool','간지'],['cute','귀여움']],k,'data-sk')+
    '<div class="splab">색상</div><div class="pals">'+PALS[k].map(function(x){return '<button type="button" class="pal" data-sp="'+x[0]+'" aria-pressed="'+(x[0]===p)+'"><span class="swc"><i style="background:'+x[2]+'"></i><i style="background:'+x[3]+'"></i></span>'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="splab">내 짝꿍</div><div class="chars">'+CH.map(function(c){return '<button type="button" class="chb" data-sc="'+c[0]+'" aria-pressed="'+(c[0]===partner())+'"><span class="cp" style="background:'+c[2]+'">'+masSvg('smile',40,c[0])+'</span>'+c[1]+'</button>'}).join('')+'</div>'+'<div style="margin-top:10px">'+seg([['on','짝꿍 보이기'],['off','숨기기']],showMas()?'on':'off','data-sm')+'</div>'+
@@ -2104,7 +2104,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v83',reloading=false,pendingUpdate=false;
+var APP_V='gb-v84',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

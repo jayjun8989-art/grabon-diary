@@ -848,7 +848,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 
 /* ---------- 서버 연결 (Supabase RPC) ---------- */
 var SB_URL='https://iknidqosbmqzgkhfaktc.supabase.co',SB_KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
-var ERRS={no_format:'숫자 4~10자리로, 1111이나 1234 같은 번호는 피해 주세요',no_same:'지금 회원번호와 다른 번호를 정해 주세요',no_taken:'사용할 수 없는 번호예요. 다른 번호를 정해 주세요',tg_time:'시작 시각은 지금부터 12시간 안으로 정해 주세요',tg_gone:'이미 끝난 방이에요',tg_range:'함께 타이머는 합쳐서 2시간까지 열 수 있어요',bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝난 지 10일이 지났어요. 센터에서 다시 만나요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
+var ERRS={staff_code_only:'직원은 회원번호 대신 직원코드 8자리로 로그인해 주세요',no_format:'숫자 4~10자리로, 1111이나 1234 같은 번호는 피해 주세요',no_same:'지금 회원번호와 다른 번호를 정해 주세요',no_taken:'사용할 수 없는 번호예요. 다른 번호를 정해 주세요',tg_time:'시작 시각은 지금부터 12시간 안으로 정해 주세요',tg_gone:'이미 끝난 방이에요',tg_range:'함께 타이머는 합쳐서 2시간까지 열 수 있어요',bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝난 지 10일이 지났어요. 센터에서 다시 만나요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
 function rpc(fn,args){
   return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -2109,7 +2109,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v87',reloading=false,pendingUpdate=false;
+var APP_V='gb-v88',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

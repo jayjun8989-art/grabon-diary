@@ -75,10 +75,11 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.7}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
   padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));z-index:5}
 nav.tabs .in{display:flex;gap:6px;width:100%;max-width:640px}
-#calf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
-#calf[hidden]{display:none}
-html.calon,html.calon body{background:#111;overflow:hidden}
-@media (min-width:960px){#calf{left:204px;width:calc(100% - 204px);top:0;height:100%}}
+#calf,#stkf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:1px;min-width:100%;max-width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
+#calf[hidden],#stkf[hidden]{display:none}
+html.calon,html.calon body{background:#111;overflow:hidden;overscroll-behavior:none}
+html.calon nav.tabs{touch-action:none}
+@media (min-width:960px){#calf,#stkf{left:204px;min-width:calc(100% - 204px);max-width:calc(100% - 204px);top:0;height:100%}}
 nav.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--mute)}
 nav.tabs button[aria-current=page]{background:var(--soft);color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -835,7 +836,7 @@ var ITEMS=[
 ];
 var CONDS=[['fatigue','근육 피로'],['finger','손가락·피부'],['mood','의욕']];
 var PAIN=['손가락','손목','팔꿈치','어깨','허리','무릎','발목','없음'];
-var ICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',view:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',day:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',today:'<path d="M5 12l4 4 10-10"/><rect x="3" y="3" width="18" height="18" rx="4"/>',history:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',members:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6.5M22 20c0-3-1.5-5-4-5.7"/>',matrix:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',mine:'<path d="M4 20l1-4L17 4l3 3L8 19z"/><path d="M14 7l3 3"/>'};
+var ICON={stk:'<path d="M7 4c4-2 9 0 10 4s-1 5-4 5-3 4-6 4-4-4-3-7 1-5 3-6z"/><circle cx="11" cy="9" r="1.6"/><circle cx="17" cy="19" r="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',view:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',day:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',today:'<path d="M5 12l4 4 10-10"/><rect x="3" y="3" width="18" height="18" rx="4"/>',history:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',members:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6.5M22 20c0-3-1.5-5-4-5.7"/>',matrix:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',mine:'<path d="M4 20l1-4L17 4l3 3L8 19z"/><path d="M14 7l3 3"/>'};
 var HERO='../icons/logo-top.png';
 var DOW=['일','월','화','수','목','금','토'];
 function pad(n){return n<10?'0'+n:''+n}
@@ -847,7 +848,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 
 /* ---------- 서버 연결 (Supabase RPC) ---------- */
 var SB_URL='https://iknidqosbmqzgkhfaktc.supabase.co',SB_KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
-var ERRS={no_format:'숫자 4~10자리로, 1111이나 1234 같은 번호는 피해 주세요',no_same:'지금 회원번호와 다른 번호를 정해 주세요',no_taken:'사용할 수 없는 번호예요. 다른 번호를 정해 주세요',tg_time:'시작 시각은 지금부터 12시간 안으로 정해 주세요',tg_gone:'이미 끝난 방이에요',tg_range:'함께 타이머는 합쳐서 2시간까지 열 수 있어요',bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝난 지 10일이 지났어요. 센터에서 다시 만나요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
+var ERRS={staff_code_only:'직원은 회원번호 대신 직원코드 8자리로 로그인해 주세요',no_format:'숫자 4~10자리로, 1111이나 1234 같은 번호는 피해 주세요',no_same:'지금 회원번호와 다른 번호를 정해 주세요',no_taken:'사용할 수 없는 번호예요. 다른 번호를 정해 주세요',tg_time:'시작 시각은 지금부터 12시간 안으로 정해 주세요',tg_gone:'이미 끝난 방이에요',tg_range:'함께 타이머는 합쳐서 2시간까지 열 수 있어요',bad_credentials:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',locked:'5번 틀려서 5분간 잠겼어요',name_mismatch:'회원번호와 이름이 센터 등록 정보와 같은지 확인해 주세요',pin_format:'PIN은 숫자 4~6자리로 정해 주세요',pin_too_short:'관리자 PIN은 6자 이상이어야 해요',unauthorized:'다시 로그인해 주세요',forbidden:'권한이 없어요',empty:'회원번호와 이름을 입력하세요',not_found:'회원을 찾을 수 없어요',inactive:'이용권이 끝난 지 10일이 지났어요. 센터에서 다시 만나요',slow_down:'조금 천천히 보내 주세요',bad_message:'메시지는 1~500자로 써 주세요'};
 function rpc(fn,args){
   return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -950,8 +951,8 @@ function topbar(){
 }
 function tabsHtml(){
   var role=activeRole();
-  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
-  return '<nav class="tabs"><div class="in'+(t.length>5?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'</div></nav>';
+  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['stk','스토크'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['stk','스토크'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
+  return '<nav class="tabs"><div class="in'+(t.length>4?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'<button data-act="sheet" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정</button></div></nav>';
 }
 function calendarHtml(map){
   var p=S.month.split('-');var first=new Date(+p[0],+p[1]-1,1).getDay();var ds=monthDates(S.month);
@@ -1001,7 +1002,7 @@ function viewLogin(){
   var adm=MODE==='admin';
   var h='<div class="center"><div style="text-align:right;margin-bottom:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">'+settingsBtn()+'</div><img class="hero" alt="掌握" src="'+HERO+'"><div class="brand" style="margin:18px 0 6px">GRABON COACH</div>';
   if(!adm){
-    h+='<div class="card" style="margin-top:28px"><p style="margin:0 0 14px;font-size:15px;font-weight:600;line-height:1.5">센터에 등록된 <b>회원번호</b>와 <b>이름</b>을 입력하세요.</p><label class="sub" for="l-num">회원번호 <span style="opacity:.75">(바꿨다면 새 번호 · 직원은 직원코드)</span></label><input id="l-num" type="text" inputmode="text" placeholder="회원번호 (직원은 직원코드 6자리)" autocomplete="username" style="margin:6px 0 14px">'+
+    h+='<div class="card" style="margin-top:28px"><p style="margin:0 0 14px;font-size:15px;font-weight:600;line-height:1.5">센터에 등록된 <b>회원번호</b>와 <b>이름</b>을 입력하세요.</p><label class="sub" for="l-num">회원번호 <span style="opacity:.75">(바꿨다면 새 번호 · 직원은 직원코드)</span></label><input id="l-num" type="text" inputmode="text" placeholder="회원번호 (직원은 직원코드 8자리)" autocomplete="username" style="margin:6px 0 14px">'+
       '<label class="sub" for="l-name">이름</label><input id="l-name" type="text" placeholder="회원증과 같은 이름" autocomplete="name" style="margin:6px 0 18px">'+
       '<button class="btn acc" data-act="login">시작하기</button><ul class="lgnote"><li>처음 한 번만 입력하면 이 폰에서 90일 동안 유지돼요.</li><li>번호는 로그인한 뒤 <b>설정</b>에서 나만 아는 번호로 바꿀 수 있어요.</li><li>번호를 잊었거나 안 되면 센터에 문의해 주세요.</li></ul></div>';
   }else{
@@ -1109,11 +1110,22 @@ window.addEventListener('resize',growXn);
 function isStaff(){return !S.isAdmin&&!!(S.me&&S.me.staff)}
 var CALF=null;
 function calFrame(on){
-  if(on&&!CALF){CALF=document.createElement('iframe');CALF.id='calf';CALF.title='GRABON 타임트리';CALF.src='/grabon-calendar/?embed=1';document.body.appendChild(CALF)}
+  if(on&&!CALF){CALF=document.createElement('iframe');CALF.id='calf';CALF.title='GRABON 타임트리';CALF.setAttribute('scrolling','no');CALF.src='/grabon-calendar/?embed=1';document.body.appendChild(CALF)}
   if(CALF)CALF.hidden=!on;
   document.documentElement.classList.toggle('calon',!!on);
 }
-function calDrop(){if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
+// 아이폰 사파리는 창 속의 창(iframe)을 제멋대로 늘려 화면이 잘린다. 타임트리를 온전한 한 화면으로 연다 (홈 화면 앱은 로그인이 끊기므로 그대로 안에서 연다)
+// 새로 홈 화면에 추가한 앱(?app=2)은 타임트리 주소까지 앱 범위라 로그인이 이어진다
+try{if(navigator.standalone&&/[?&]app=2/.test(location.search))localStorage.setItem('gb_scope_all','1')}catch(e){}
+function calFull(){var all=false;try{all=localStorage.getItem('gb_scope_all')==='1'}catch(e){}
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)&&(!navigator.standalone||all)&&window.innerWidth<960}
+var STKF=null;
+function stkFrame(on){
+  if(on&&!STKF){STKF=document.createElement('iframe');STKF.id='stkf';STKF.title='GRABON 스토크';STKF.src=(MODE==='admin'?'../':'')+'stoke/'+(MODE==='admin'?'?m=a':'');document.body.appendChild(STKF)}
+  if(STKF)STKF.hidden=!on;
+  if(on)document.documentElement.classList.add('calon');
+}
+function calDrop(){if(STKF){STKF.remove();STKF=null}if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
   // 직원 로그인으로 받은 타임트리 로그인도 이 기기에서 함께 푼다
   try{if(localStorage.getItem('cal.viaStaff')==='true'){localStorage.removeItem('grabon-calendar-auth');localStorage.setItem('cal.viaStaff','false')}}catch(e){}}
 function render(fromMatrix){
@@ -1123,16 +1135,17 @@ function render(fromMatrix){
   if(!S.session){$app.innerHTML=viewLogin()+sheetHtml();return}
   if(S.loading){$app.innerHTML=S.boot?splashHtml():topbar()+'<div class="card sub">불러오는 중…</div>'+tabsHtml()+sheetHtml();return}
   if(role==='admin'){
-    if(['members','view','mine','timer','chat'].indexOf(S.tab)<0)S.tab='members';
-    body=S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
+    if(['members','view','mine','stk','timer','chat'].indexOf(S.tab)<0)S.tab='members';
+    body=S.tab==='stk'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
   }else{
-    if(['today','history','timer','chat'].concat(isStaff()?['cal']:[]).indexOf(S.tab)<0)S.tab='today';
-    body=S.tab==='cal'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='history'?viewHistory():viewToday();
+    if(['today','history','stk','timer','chat'].concat(isStaff()?['cal']:[]).indexOf(S.tab)<0)S.tab='today';
+    if(S.tab==='cal'&&calFull())S.tab='today';
+    body=S.tab==='cal'||S.tab==='stk'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='history'?viewHistory():viewToday();
   }
   $app.setAttribute('data-view',S.tab);
   var sy=window.scrollY;
-  $app.innerHTML=(S.tab==='cal'?'':topbar()+body+((S.tab==='today'||(S.tab==='members'&&!S.target))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
-  calFrame(S.tab==='cal');
+  $app.innerHTML=(S.tab==='cal'||S.tab==='stk'?'':topbar()+body+((!S.sheet&&(S.tab==='today'||(S.tab==='members'&&!S.target)))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
+  calFrame(S.tab==='cal');stkFrame(S.tab==='stk');
   if(role==='admin'&&!S.target&&S.tab==='members')paintMemberStats();
   var tn=document.querySelector('nav.tabs');if(tn)document.documentElement.style.setProperty('--tabh',tn.offsetHeight+'px');
   if(S.tab==='chat'){var cl=document.getElementById('chatlist');if(cl)cl.scrollTop=cl.scrollHeight}
@@ -1358,18 +1371,18 @@ function rkInner(){
     (me&&me.rk>top[top.length-1].rk&&top.indexOf(me)<0?'<div class="me sep"'+rowMem(me.num)+'><b>'+me.rk+'</b><span>'+nmHtml(me.num,me.name)+' <i class="pill acc">나</i></span><em>'+me[k]+unit+'</em></div>':'')+'</div>';
   return h+'<p class="sub" style="margin:10px 0 0">'+(S.isAdmin?'':esc(rkLine(me,l.length,cute))+' · ')+'이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
 function feedInner(){
-  if(!S.isAdmin)return ''; /* 회원·직원은 다른 사람 기록을 볼 수 없다 — 순위·피드는 코치 화면에서만 (2026-12-15) */
+  /* 회원·직원도 이름·출석일·완등 수는 본다. 운동 내용은 서버에서 본인 것만 내려온다 (2026-12-25) */
   if(!S.feed&&!S.gym&&!S.rank)return S.isAdmin?'<div class="card sub">불러오는 중…</div>':'';var h='';
   h+=rkInner();
   if(S.feed){h+='<div class="card feed"><h3>오늘의 그랩 피드 <span class="pill">'+S.feed.length+'명 출석</span></h3>';
     if(!S.feed.length)h+='<p class="sub" style="margin:0">아직 아무도 출석하지 않았어요. 첫 번째 주인공이 되어 보세요.</p>';
     S.feed.forEach(function(r){var tm=r.checkin?new Date(+r.checkin).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';var det=[itemNames(r.items),r.top?'최고 '+r.top:'',r.sends?r.sends+'완등':''].filter(Boolean).join(' · ');
-      var me=r.num===S.uid;h+='<div class="row2"'+rowMem(r.num)+'><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;flex:none">'+esc(r.name.charAt(0))+'</span><span class="t"><b>'+nmHtml(r.num,r.name)+(me?' <span class="pill acc">나</span>':'')+'</b><span>'+esc(tm+(det?' · '+det:''))+'</span></span>'+((me||S.isAdmin)?'<span class="sub">응원 '+(r.kudos||0)+'</span>':'<button class="kd" data-act="kudos" data-to="'+esc(r.num)+'" aria-pressed="'+(!!r.mine)+'">응원 '+(r.kudos||0)+'</button>')+'</div>'});
+      var me=!!r.num&&r.num===S.uid;h+='<div class="row2"'+rowMem(r.num)+'><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;flex:none">'+esc(r.name.charAt(0))+'</span><span class="t"><b>'+nmHtml(r.num,r.name)+(me?' <span class="pill acc">나</span>':'')+'</b><span>'+esc(tm+(det?' · '+det:''))+'</span></span>'+(!S.isAdmin&&!me?'':(me||S.isAdmin)?'<span class="sub">응원 '+(r.kudos||0)+'</span>':'<button class="kd" data-act="kudos" data-to="'+esc(r.num)+'" aria-pressed="'+(!!r.mine)+'">응원 '+(r.kudos||0)+'</button>')+'</div>'});
     h+='</div>'}
   return h}
 function feedHtml(){return '<div id="feedbox">'+feedInner()+'</div>'}
 function paintFeed(){var el=document.getElementById('feedbox');if(el)el.innerHTML=feedInner()}
-function loadFeed(force){if(!S.token||!S.isAdmin)return;if(!force&&S.feedAt&&Date.now()-S.feedAt<20000)return;S.feedAt=Date.now();var m=TODAY.slice(0,7);
+function loadFeed(force){if(!S.token)return;if(!force&&S.feedAt&&Date.now()-S.feedAt<20000)return;S.feedAt=Date.now();var m=TODAY.slice(0,7);
   rpc('gb_rank',{p_token:S.token,p_from:m+'-01',p_to:monthDates(m).slice(-1)[0]}).then(function(r){S.rank=r||[];paintFeed()},function(){});
   rpc('gb_feed',{p_token:S.token,p_day:TODAY}).then(function(r){S.feed=r||[];paintFeed()},function(){});}
 
@@ -1486,28 +1499,33 @@ function u8(b64){var p='='.repeat((4-b64.length%4)%4);var r=atob((b64+p).replace
 function pushInner(){var P=S.push;var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
   var h='<div class="card"><h3>알림</h3>';
   if(!P.ready)return h+'<p class="sub" style="margin:0">확인 중…</p></div>';
-  if(!P.sup){h+='<p style="margin:0">'+(ios&&!isStandalone()?'아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 켤 수 있어요. 위의 설치 방법으로 추가한 뒤 앱에서 다시 열어 주세요.':'이 브라우저는 알림을 지원하지 않아요.')+'</p>'}
+  if(!P.sup){h+='<p style="margin:0">'+(ios&&!isStandalone()?'아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 켤 수 있어요. 사파리 아래 <b>공유 버튼 → 홈 화면에 추가</b> 후, 새 아이콘으로 열어 이 설정에서 켜 주세요.':'이 브라우저는 알림을 지원하지 않아요.')+'</p>'}
   else if(P.perm==='denied'){h+='<p style="margin:0">알림이 차단되어 있어요. 폰 설정에서 GRABON 알림을 허용해 주세요.</p>'}
-  else if(!P.on){h+='<p class="sub" style="margin:0 0 10px">공지가 올라오면 앱을 닫아 둬도 알려 드려요.</p><button class="btn acc" data-act="pushon">알림 켜기</button>'}
+  else if(!P.on){h+='<p class="sub" style="margin:0 0 10px">공지가 올라오면 앱을 닫아 둬도 알려 드려요.</p><button class="btn acc" data-act="pushon">알림 켜기</button>'+(P.err?'<p class="sub" style="margin:10px 0 0">켜지 못했어요. 이 글자를 캡처해 보내 주세요: '+esc(P.err)+'</p>':'')}
   else{h+='<p style="margin:0 0 12px"><b>알림이 켜져 있어요.</b> <span class="sub">앱을 닫아 둬도 폰 상단 상태바에 떠요.</span></p>'+
-    '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushnotice"'+(P.notice!==false?' checked':'')+'>공지 알림</label>'+
+    '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushnotice"'+(P.notice!==false?' checked':'')+'>'+(isStaff()||S.isAdmin?'공지 · 일정 등록/변경 알림':'공지 알림')+'</label>'+
     '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-act="pushchat"'+(P.chat?' checked':'')+'>채팅 새 글 알림</label>'+
     '<label class="check" style="margin-bottom:6px"><input type="checkbox" data-act="pushsound"'+(P.sound!==false?' checked':'')+'>알림 소리</label>'+
     '<p class="sub" style="margin:0 0 14px">소리를 끄면 상태바에만 조용히 표시돼요.</p><button class="btn ghost sm" data-act="pushoff">알림 전체 끄기</button>'}
   return h+'</div>'}
 function pushHtml(){return '<div id="pushbox">'+pushInner()+'</div>'}
 function paintPush(){var el=document.getElementById('pushbox');if(el)el.innerHTML=pushInner()}
-function loadPush(){var P=S.push;P.sup=pushSupported();P.perm=P.sup?Notification.permission:'unsupported';
+// 아이폰은 누른 즉시 알림을 신청해야 하므로, 신청에 필요한 것을 미리 받아 둔다
+var PKEY=null,PREG=null;
+function pushPrepare(){if(!pushSupported())return;
+  if(!PREG)navigator.serviceWorker.ready.then(function(r){PREG=r}).catch(function(){});
+  if(!PKEY)rpc('gb_push_key').then(function(k){PKEY=k}).catch(function(){})}
+function loadPush(){var P=S.push;P.sup=pushSupported();P.perm=P.sup?Notification.permission:'unsupported';pushPrepare();
   if(!P.sup||!S.token){P.ready=true;paintPush();return}
   navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.pushManager.getSubscription():null}).then(function(sub){P.sub=sub;
     if(!sub){P.on=false;P.ready=true;paintPush();return}
     return rpc('gb_push_get',{p_token:S.token,p_endpoint:sub.endpoint}).then(function(r){P.on=!!r.on;P.chat=!!r.chat;P.notice=r.notice!==false;P.sound=r.sound!==false;P.ready=true;paintPush()})}).catch(function(){P.ready=true;paintPush()})}
 function enablePush(){
-  Notification.requestPermission().then(function(p){S.push.perm=p;if(p!=='granted'){paintPush();toast('알림이 허용되지 않았어요');return}
-    return rpc('gb_push_key').then(function(key){if(!key){toast('알림 서버를 준비 중이에요. 잠시 뒤 다시 시도해 주세요');return}
-      return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)})})}).then(function(sub){var j=sub.toJSON();S.push.sub=sub;
-        return rpc('gb_push_save',{p_token:S.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}).then(function(r){S.push.on=true;S.push.chat=!!r.chat;S.push.notice=r.notice!==false;S.push.sound=r.sound!==false;paintPush();toast('알림을 켰어요')})})})
-  }).catch(function(e){toast('알림을 켜지 못했어요'+(e&&e.message?': '+e.message:''))})}
+  var fail=function(e){S.push.perm=Notification.permission;S.push.err=(e&&(e.name+' '+e.message))||'';paintPush();toast('알림을 켜지 못했어요')};
+  if(!PREG||!PKEY){pushPrepare();toast('준비 중이에요. 2초 뒤에 한 번 더 눌러 주세요');return}
+  var p;try{p=S.push.sub?Promise.resolve(S.push.sub):PREG.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PKEY)})}catch(e){fail(e);return}
+  p.then(function(sub){var j=sub.toJSON();S.push.sub=sub;S.push.perm='granted';S.push.err='';
+    return rpc('gb_push_save',{p_token:S.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}).then(function(r){S.push.on=true;S.push.chat=!!r.chat;S.push.notice=r.notice!==false;S.push.sound=r.sound!==false;paintPush();toast('알림을 켰어요')})}).catch(fail)}
 
 
 /* ---------- 인터벌 타이머 ---------- */
@@ -1872,6 +1890,7 @@ document.addEventListener('click',function(e){
     var cur=k.indexOf('cond.')===0?S.draft.cond[k.slice(5)]:S.draft[k];var nv=cur===v?0:v;
     if(k.indexOf('cond.')===0)S.draft.cond[k.slice(5)]=nv;else S.draft[k]=nv;
     [].forEach.call(el.parentNode.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===nv))});touched();return}
+  if(el.dataset.tab==='cal'&&calFull()){var wait=S.timer?900:0;flush();setTimeout(function(){location.assign('/grabon-calendar/?from=coach')},wait);return}
   if(el.dataset.tab){if((el.dataset.tab==='timer'||el.dataset.tab==='today')&&Date.now()-(TG.at||0)>5000){TG.at=Date.now();setTimeout(tgLoop,0)}flush();S.tab=el.dataset.tab;S.draftKey='';if(S.tab==='today'||S.tab==='view')loadFeed();if(S.tab==='chat'){chatReload()}if(S.isAdmin&&S.tab==='mine'){S.target='__admin';S.date=TODAY;S.month=TODAY.slice(0,7);watchTarget()}else if(S.isAdmin&&S.tab==='timer'){S.target=null;S.seq++;S.loading=false;render()}else if(S.isAdmin){S.target=null;S.seq++;S.loading=false;loadAll();render()}else{S.date=(S.tab==='today')?TODAY:S.date;render()}window.scrollTo(0,0);return}
   if(el.dataset.date){flush();S.date=el.dataset.date;S.draftKey='';render();var ed=document.getElementById('editor');if(ed)ed.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(el.dataset.mem){flush();if(S.isAdmin)S.tab='members';S.target=el.dataset.mem;S.date=S.adate;S.month=S.adate.slice(0,7);watchTarget();window.scrollTo(0,0);return}
@@ -2078,7 +2097,7 @@ function saveLoginNo(btn){var a=String(S.no1||'').trim(),b=String(S.no2||'').tri
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='no-new')S.no1=t.value;else if(t&&t.id==='no-again')S.no2=t.value});
 function sheetHtml(){if(!S.sheet)return '';var k=skin(),p=palOf(k),f=fsLevel();
   var seg=function(items,cur,attr){return '<div class="seg3">'+items.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>'}).join('')+'</div>'};
-  return '<div class="sheet" data-act="sheetclose"><div class="sp" role="dialog" aria-label="설정"><div class="sphd"><b>설정</b><button class="btn ghost sm" data-act="sheetclose">닫기</button></div>'+loginNoHtml()+
+  return '<div class="sheet" data-act="sheetclose"><div class="sp" role="dialog" aria-label="설정"><div class="sphd"><b>설정</b><button class="btn ghost sm" data-act="sheetclose">닫기</button></div>'+(S.token?pushHtml():'')+loginNoHtml()+
    '<div class="splab">분위기</div>'+seg([['cool','간지'],['cute','귀여움']],k,'data-sk')+
    '<div class="splab">색상</div><div class="pals">'+PALS[k].map(function(x){return '<button type="button" class="pal" data-sp="'+x[0]+'" aria-pressed="'+(x[0]===p)+'"><span class="swc"><i style="background:'+x[2]+'"></i><i style="background:'+x[3]+'"></i></span>'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="splab">내 짝꿍</div><div class="chars">'+CH.map(function(c){return '<button type="button" class="chb" data-sc="'+c[0]+'" aria-pressed="'+(c[0]===partner())+'"><span class="cp" style="background:'+c[2]+'">'+masSvg('smile',40,c[0])+'</span>'+c[1]+'</button>'}).join('')+'</div>'+'<div style="margin-top:10px">'+seg([['on','짝꿍 보이기'],['off','숨기기']],showMas()?'on':'off','data-sm')+'</div>'+
@@ -2096,7 +2115,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v79',reloading=false,pendingUpdate=false;
+var APP_V='gb-v89',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

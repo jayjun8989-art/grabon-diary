@@ -75,11 +75,11 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.7}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
   padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));z-index:5}
 nav.tabs .in{display:flex;gap:6px;width:100%;max-width:640px}
-#calf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:1px;min-width:100%;max-width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
-#calf[hidden]{display:none}
+#calf,#stkf{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:1px;min-width:100%;max-width:100%;height:calc(100% - var(--tabh,64px) - env(safe-area-inset-top,0px));border:0;z-index:4;background:#111;display:block}
+#calf[hidden],#stkf[hidden]{display:none}
 html.calon,html.calon body{background:#111;overflow:hidden;overscroll-behavior:none}
 html.calon nav.tabs{touch-action:none}
-@media (min-width:960px){#calf{left:204px;min-width:calc(100% - 204px);max-width:calc(100% - 204px);top:0;height:100%}}
+@media (min-width:960px){#calf,#stkf{left:204px;min-width:calc(100% - 204px);max-width:calc(100% - 204px);top:0;height:100%}}
 nav.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--mute)}
 nav.tabs button[aria-current=page]{background:var(--soft);color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -836,7 +836,7 @@ var ITEMS=[
 ];
 var CONDS=[['fatigue','근육 피로'],['finger','손가락·피부'],['mood','의욕']];
 var PAIN=['손가락','손목','팔꿈치','어깨','허리','무릎','발목','없음'];
-var ICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',view:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',day:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',today:'<path d="M5 12l4 4 10-10"/><rect x="3" y="3" width="18" height="18" rx="4"/>',history:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',members:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6.5M22 20c0-3-1.5-5-4-5.7"/>',matrix:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',mine:'<path d="M4 20l1-4L17 4l3 3L8 19z"/><path d="M14 7l3 3"/>'};
+var ICON={stk:'<path d="M7 4c4-2 9 0 10 4s-1 5-4 5-3 4-6 4-4-4-3-7 1-5 3-6z"/><circle cx="11" cy="9" r="1.6"/><circle cx="17" cy="19" r="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',view:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',day:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',today:'<path d="M5 12l4 4 10-10"/><rect x="3" y="3" width="18" height="18" rx="4"/>',history:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',members:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6.5M22 20c0-3-1.5-5-4-5.7"/>',matrix:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',mine:'<path d="M4 20l1-4L17 4l3 3L8 19z"/><path d="M14 7l3 3"/>'};
 var HERO='icons/logo-top.png';
 var DOW=['일','월','화','수','목','금','토'];
 function pad(n){return n<10?'0'+n:''+n}
@@ -951,7 +951,7 @@ function topbar(){
 }
 function tabsHtml(){
   var role=activeRole();
-  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
+  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['stk','스토크'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['stk','스토크'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
   return '<nav class="tabs"><div class="in'+(t.length>4?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'<button data-act="sheet" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정</button></div></nav>';
 }
 function calendarHtml(map){
@@ -1119,7 +1119,13 @@ function calFrame(on){
 try{if(navigator.standalone&&/[?&]app=2/.test(location.search))localStorage.setItem('gb_scope_all','1')}catch(e){}
 function calFull(){var all=false;try{all=localStorage.getItem('gb_scope_all')==='1'}catch(e){}
   return /iPhone|iPad|iPod/.test(navigator.userAgent)&&(!navigator.standalone||all)&&window.innerWidth<960}
-function calDrop(){if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
+var STKF=null;
+function stkFrame(on){
+  if(on&&!STKF){STKF=document.createElement('iframe');STKF.id='stkf';STKF.title='GRABON 스토크';STKF.src=(MODE==='admin'?'../':'')+'stoke/'+(MODE==='admin'?'?m=a':'');document.body.appendChild(STKF)}
+  if(STKF)STKF.hidden=!on;
+  if(on)document.documentElement.classList.add('calon');
+}
+function calDrop(){if(STKF){STKF.remove();STKF=null}if(CALF){CALF.remove();CALF=null}document.documentElement.classList.remove('calon');
   // 직원 로그인으로 받은 타임트리 로그인도 이 기기에서 함께 푼다
   try{if(localStorage.getItem('cal.viaStaff')==='true'){localStorage.removeItem('grabon-calendar-auth');localStorage.setItem('cal.viaStaff','false')}}catch(e){}}
 function render(fromMatrix){
@@ -1129,17 +1135,17 @@ function render(fromMatrix){
   if(!S.session){$app.innerHTML=viewLogin()+sheetHtml();return}
   if(S.loading){$app.innerHTML=S.boot?splashHtml():topbar()+'<div class="card sub">불러오는 중…</div>'+tabsHtml()+sheetHtml();return}
   if(role==='admin'){
-    if(['members','view','mine','timer','chat'].indexOf(S.tab)<0)S.tab='members';
-    body=S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
+    if(['members','view','mine','stk','timer','chat'].indexOf(S.tab)<0)S.tab='members';
+    body=S.tab==='stk'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='mine'?viewHistory('내 일지'):S.tab==='day'?viewDay():S.tab==='view'?viewCommunity():(S.target?viewMember():viewMembers());
   }else{
-    if(['today','history','timer','chat'].concat(isStaff()?['cal']:[]).indexOf(S.tab)<0)S.tab='today';
+    if(['today','history','stk','timer','chat'].concat(isStaff()?['cal']:[]).indexOf(S.tab)<0)S.tab='today';
     if(S.tab==='cal'&&calFull())S.tab='today';
-    body=S.tab==='cal'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='history'?viewHistory():viewToday();
+    body=S.tab==='cal'||S.tab==='stk'?'':S.tab==='chat'?viewChat():S.tab==='timer'?viewTimer():S.tab==='history'?viewHistory():viewToday();
   }
   $app.setAttribute('data-view',S.tab);
   var sy=window.scrollY;
-  $app.innerHTML=(S.tab==='cal'?'':topbar()+body+((!S.sheet&&(S.tab==='today'||(S.tab==='members'&&!S.target)))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
-  calFrame(S.tab==='cal');
+  $app.innerHTML=(S.tab==='cal'||S.tab==='stk'?'':topbar()+body+((!S.sheet&&(S.tab==='today'||(S.tab==='members'&&!S.target)))?pushHtml():'')+installHtml())+tabsHtml()+sheetHtml();
+  calFrame(S.tab==='cal');stkFrame(S.tab==='stk');
   if(role==='admin'&&!S.target&&S.tab==='members')paintMemberStats();
   var tn=document.querySelector('nav.tabs');if(tn)document.documentElement.style.setProperty('--tabh',tn.offsetHeight+'px');
   if(S.tab==='chat'){var cl=document.getElementById('chatlist');if(cl)cl.scrollTop=cl.scrollHeight}
@@ -2109,7 +2115,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v88',reloading=false,pendingUpdate=false;
+var APP_V='gb-v89',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

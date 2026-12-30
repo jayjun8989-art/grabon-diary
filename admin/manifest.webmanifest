@@ -2,6 +2,7 @@
   "name": "GRABON 코치",
   "short_name": "GRABON 코치",
   "description": "GRABON 코치(관리자)용 앱",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -28,6 +29,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "id": "./"
+  ]
 }

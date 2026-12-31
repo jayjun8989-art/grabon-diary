@@ -29,7 +29,7 @@ h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-s
 .tag{display:inline-block;min-width:44px;text-align:center;border-radius:6px;color:#0B0C0E;font-weight:900;font-size:13px;padding:2px 6px;margin-right:8px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000;border:1px solid #2E313A;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9}
 </style></head><body><div id="app"><p class="mute">불러오는 중…</p></div>
-<script src="grade.js?v=95"></script>
+<script src="grade.js?v=96"></script>
 <script>
 (function(){
 var URL_='https://iknidqosbmqzgkhfaktc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
@@ -43,7 +43,7 @@ var TAGS=['크림프','슬로퍼','핀치','저그','다이노','밸런스','파
 var GRIPS=[['j','저그'],['n','보통'],['p','핀치'],['c','크림프'],['s','슬로퍼'],['t','발홀드']],MAXZ=6;
 var GCOL={j:'#35D0FF',n:'#2EE66B',p:'#B58CFF',c:'#FF9F1C',s:'#FF4D2E',t:'#8A8D99'};
 var BUILTIN={w1130:{img:'wall-1130.jpg',holds:[]}};
-var D=null,tok=null,S={view:'list',id:null,ranks:null,setup:null,addwall:null,band:0,state:'all',wall:'w1130',zoom:1,detail:null,draft:null,armed:false,busy:false},images={},timers={};
+var D=null,tok=null,S={view:'list',id:null,ranks:null,setup:null,addwall:null,band:0,state:'all',who:'all',wall:'w1130',zoom:1,detail:null,draft:null,armed:false,busy:false},images={},timers={};
 var app=document.getElementById('app');
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -80,11 +80,12 @@ function svg(w,holds,dim,pick,grip){var u=Math.round(H(w.ar)),src=image(w.id),px
 function gr(g){return '<span class="gr" style="background:'+GRADE_COLOR[g]+'">V'+g+'</span>'}
 /* ---- 화면 ---- */
 function listView(){var b=BANDS[S.band],on=D.problems.filter(function(p){return p.wallId===S.wall});
-  var shown=on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id))}).sort(function(a,c){return c.at-a.at});
+  var shown=on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id))&&(S.who==='all'||(S.who==='member')===!!p.by)}).sort(function(a,c){return a.grade-c.grade||String(a.name).localeCompare(String(c.name),'ko',{numeric:true})});
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
   return '<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
     (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
     (D.walls.length>1?'<div class="chips">'+D.walls.map(function(w){return '<button class="'+(w.id===S.wall?'on':'')+'" data-a="wall" data-v="'+esc(w.id)+'">'+esc(w.name)+'</button>'}).join('')+'</div>':'')+
+    '<div class="row">'+[['all','전체'],['member','회원 문제'],['ai','AI 문제']].map(function(x){return '<button class="g '+(x[0]===S.who?'on':'')+'" data-a="who" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+BANDS.map(function(x,i){return '<button class="'+(i===S.band?'on':'')+'" data-a="band" data-v="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+[['all','전체'],['todo','미완등'],['sent','완등'],['liked','좋아요'],['mine','내가 만든']].map(function(x){return '<button class="'+(x[0]===S.state?'on':'')+'" data-a="state" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     (shown.length?shown.map(function(p){var l=logOf(p.id);return '<button class="item" data-a="open" data-v="'+p.id+'">'+gr(p.grade)+'<span class="t"><b>'+(p.private?'🔒 ':'')+esc(p.name)+'</b><span class="mute">'+esc(p.setter||'AI')+' · 완등 '+p.sends+' · ♥ '+p.likes+' · 댓글 '+p.comments+'</span></span><span class="mark">'+(l.flash?'⚡':l.sent?'✓':'')+'</span></button>'}).join(''):'<p class="mute" style="text-align:center;padding:40px 0">조건에 맞는 문제가 없어요.</p>')}
@@ -246,7 +247,7 @@ app.addEventListener('click',function(e){
   if(a==='hsave'){if(S.busy)return;S.busy=true;render();return void call('stk_save_wall_holds',{p_wall:t.wallId,p_holds:t.holds}).then(function(){return regrade(t.wallId,t.holds)}).then(function(n){return sync().then(function(){S.busy=false;S.view='list';S.armed=false;toast('홀드 '+t.holds.length+'개를 저장했어요'+(n?' · AI 문제 '+n+'개 난이도 갱신':''));render()})}).catch(fail)}
   if(a==='wsave'){var ad=S.addwall;ad.name=document.getElementById('w-name').value.trim();if(!ad.name)return toast('벽 이름을 입력하세요');if(S.busy||!ad.img)return;S.busy=true;render();
     return void call('stk_add_wall',{p_name:ad.name,p_image:ad.img,p_ar:ad.ar}).then(function(id){images[id]=ad.img;return sync().then(function(){S.busy=false;S.wall=id;S.view='setup';S.zoom=1;S.setup={wallId:id,holds:[],sel:-1,move:false,undo:[]};toast('벽을 올렸어요. 이제 홀드를 눌러 등록하세요');render()})}).catch(fail)}
-  if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='wall')S.wall=v;
+  if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='who')S.who=v;else if(a==='wall')S.wall=v;
   else if(a==='zoom')S.zoom=Math.max(1,Math.min(MAXZ,Math.round(S.zoom)+ +v));
   else if(a==='open'){S.view='detail';S.id=v;S.zoom=1;S.detail=null;S.armed=false;loadDetail()}
   else if(a==='back'){flush(id);S.view='list';S.id=null}

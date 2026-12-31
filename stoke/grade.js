@@ -66,15 +66,25 @@
     return moves[0] + 0.5 * (moves[1] || 0) + 0.8 * sum / full.length + 0.08 * Math.max(0, chain.length - 6);
   }
 
+  /* 대표 기준: 이 홀드를 손으로 잡는 문제는 적어도 V몇인가. 배열은 단계 1~5 순서.
+     슬로퍼는 V1·V2 에 넣지 않는다. */
+  var MINV = { j: [1, 1, 1, 2, 3], n: [1, 1, 2, 3, 4], p: [2, 2, 3, 4, 5], c: [2, 2, 3, 4, 5], s: [3, 3, 4, 5, 6], t: [5, 5, 5, 5, 5] };
+  function minV(h) { return MINV[h.g] ? MINV[h.g][(h.lv || 3) - 1] : 1; }
+
   function grade(holds, wallHolds) {
     var s = score(holds, wallHolds);
     if (s === null) return null;
     var v = 1;
     while (v <= CUT.length && s >= CUT[v - 1]) v++;
+    holds.forEach(function (h) {
+      if (h.t === 'f') return;
+      var w = (wallHolds || []).filter(function (x) { return same(x, h); })[0];
+      v = Math.max(v, minV(w || h));
+    });
     return v;
   }
 
-  var api = { score: score, grade: grade, grip: grip, CUT: CUT, overhang: function (y) { return Math.round(angle(y * H)); } };
+  var api = { minV: minV, score: score, grade: grade, grip: grip, CUT: CUT, overhang: function (y) { return Math.round(angle(y * H)); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StkGrade = api;
 })(this);

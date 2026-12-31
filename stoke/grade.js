@@ -25,7 +25,12 @@
 
   function grip(h) {
     var g = BASE[h.g] != null ? h.g : 'n', r = h.r, v = BASE[g];
-    if (g === 'j' || g === 'n') v += r < 16 ? 0.6 : r > 30 ? -0.3 : 0;
+    /* 대표가 1(쉬움)~4(어려움) 단계를 정한 홀드는 크기 대신 단계를 쓴다 */
+    if (h.lv >= 1 && h.lv <= 4) {
+      v += (g === 'j' ? [0, 0.4, 0.8, 1.2] : [-0.6, -0.2, 0.2, 0.6])[h.lv - 1];
+      if (g === 's') v += Math.max(0, angle(h.y * H) - 25) / 25 * 0.8;
+    }
+    else if (g === 'j' || g === 'n') v += r < 16 ? 0.6 : r > 30 ? -0.3 : 0;
     else if (g === 'c') v += r < 12 ? 0.8 : r < 16 ? 0.3 : r > 22 ? -0.3 : 0;
     else if (g === 's') { v += r > 45 ? -0.3 : r < 18 ? 0.5 : 0; v += Math.max(0, angle(h.y * H) - 25) / 25 * 0.8; }
     else if (g === 'p') v += r > 30 ? -0.3 : r < 16 ? 0.3 : 0;
@@ -36,7 +41,7 @@
   function score(holds, wallHolds) {
     var full = holds.filter(function (h) { return h.t !== 'f'; }).map(function (h) {
       var w = (wallHolds || []).filter(function (x) { return same(x, h); })[0];
-      return { x: h.x, y: h.y, r: h.r, t: h.t, g: w ? w.g : h.g };
+      return { x: h.x, y: h.y, r: h.r, t: h.t, g: w ? w.g : h.g, lv: w ? w.lv : h.lv };
     });
     var starts = full.filter(function (h) { return h.t === 's'; });
     if (!starts.length) return null;

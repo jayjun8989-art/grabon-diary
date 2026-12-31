@@ -7,8 +7,8 @@
   var HEIGHTS = ANGLES.map(function (a) { return PANEL * Math.cos(a * Math.PI / 180); });
   var CM = HEIGHTS.reduce(function (s, h) { return s + h; }, 0) / (BOTTOM - 40);
   var BASE = { j: 0.2, n: 1.4, p: 2.2, c: 2.6, s: 3.1, t: 4.5 };
-  /* 점수 → V1~V8 경계 */
-  var CUT = [6.6, 7.6, 8.5, 9.4, 10.4, 11.6, 13.2];
+  /* 점수 → V1~V8 경계. 위쪽은 주대업·코치가 낸 문제 4개(V4~V6)에 맞춤(2026-12-31) */
+  var CUT = [6.6, 7.6, 8.5, 10.8, 13.5, 16, 19];
 
   /* 사진 y(픽셀) → 벽을 따라 잰 거리(cm)와 그 자리의 오버행 각도 */
   function surface(y) {

@@ -12,9 +12,12 @@ input,textarea,select{width:100%;background:#1F2127;border:1px solid #2E313A;bor
 .row{display:flex;gap:8px;align-items:center;margin:8px 0}.row>.g{flex:1}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chips button{white-space:nowrap;min-height:36px;padding:6px 12px}
 .wrap{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.jug{display:flex;gap:10px;align-items:center;background:#1F2127;border-radius:14px;padding:8px;margin-top:8px}.jug svg{width:104px;height:104px;border-radius:10px;background:#000;flex:none}.jug .g{flex:1;min-width:0}
-.lv{display:flex;gap:5px;margin:6px 0}.lv button{flex:1;min-width:0;padding:0;min-height:46px}
-.savebar{position:sticky;bottom:0;background:#111317;padding:8px 0}.savebar button{width:100%}
+.topbar{position:sticky;top:0;background:#15161A;z-index:3;padding-bottom:2px}.topbar .row{margin:6px 0}
+.hc{background:#1F2127;border:1px solid #1F2127;border-radius:14px;padding:8px;margin-top:8px;content-visibility:auto;contain-intrinsic-size:auto 176px}.hc.done{border-color:#2EE66B}
+.hc .top{display:flex;gap:8px}.hc .g{flex:1;min-width:0}.th{width:96px;height:96px;flex:none;border-radius:10px;background-color:#000;background-repeat:no-repeat;overflow:hidden}.th svg{display:block;width:100%;height:100%}
+.ty{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}.ty button{padding:0;min-width:0;min-height:38px;background:#2A2D35}
+.lv{display:flex;gap:5px;margin-top:6px}.lv button{flex:1;min-width:0;padding:0;min-height:44px;background:#2A2D35;font-size:17px}.hc button.on{background:#FF3D6E;border-color:#FF3D6E}
+.savebar{position:sticky;bottom:0;background:#15161A;padding:6px 0}.savebar button{width:100%}
 h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-size:13px}
 .item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:12px;border-radius:14px;min-height:68px}
 .item .t{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
@@ -26,7 +29,7 @@ h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-s
 .tag{display:inline-block;min-width:44px;text-align:center;border-radius:6px;color:#0B0C0E;font-weight:900;font-size:13px;padding:2px 6px;margin-right:8px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000;border:1px solid #2E313A;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9}
 </style></head><body><div id="app"><p class="mute">불러오는 중…</p></div>
-<script src="grade.js?v=92"></script>
+<script src="grade.js?v=93"></script>
 <script>
 (function(){
 var URL_='https://iknidqosbmqzgkhfaktc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
@@ -80,7 +83,7 @@ function listView(){var b=BANDS[S.band],on=D.problems.filter(function(p){return 
   var shown=on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id))}).sort(function(a,c){return c.at-a.at});
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
   return '<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
-    (D.me.admin?'<div class="row"><button class="g" data-a="gripset">그립 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
+    (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
     (D.walls.length>1?'<div class="chips">'+D.walls.map(function(w){return '<button class="'+(w.id===S.wall?'on':'')+'" data-a="wall" data-v="'+esc(w.id)+'">'+esc(w.name)+'</button>'}).join('')+'</div>':'')+
     '<div class="chips">'+BANDS.map(function(x,i){return '<button class="'+(i===S.band?'on':'')+'" data-a="band" data-v="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+[['all','전체'],['todo','미완등'],['sent','완등'],['liked','좋아요'],['mine','내가 만든']].map(function(x){return '<button class="'+(x[0]===S.state?'on':'')+'" data-a="state" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -115,37 +118,53 @@ function rankView(){var w=wall(S.wall),r=S.ranks;
 function loadRank(){var id=S.wall;S.ranks=null;call('stk_ranking',{p_wall:id}).then(function(r){if(S.wall===id){S.ranks=r;if(S.view==='rank')render()}}).catch(fail)}
 function setupView(){var t=S.setup,w=wall(t.wallId),u=Math.round(H(w.ar)),src=image(w.id),px=1000/(Math.min(window.innerWidth,680)-28)/S.zoom,sel=t.holds[t.sel];
   var s='<svg id="wallsvg" viewBox="0 0 1000 '+u+'" style="width:'+S.zoom*100+'%" role="img" aria-label="벽 사진">'+(src?'<image href="'+esc(src)+'" width="1000" height="'+u+'" preserveAspectRatio="none"/>':'');
-  if(S.paint){t.holds.forEach(function(h){var d=path(h,w.ar,0),c=GCOL[h.g]||'#fff';s+='<path d="'+d+'" fill="'+c+'" fill-opacity="'+(h.g?.45:0)+'" stroke="#000" stroke-opacity=".5" stroke-width="'+3*px+'"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+1.6*px+'"'+(h.g?'':' stroke-dasharray="'+4*px+' '+3*px+'"')+'/>'});
-    var done=t.holds.filter(function(h){return h.g}).length;
-    return '<div class="row"><button data-a="setclose">'+(S.armed==='leave'?'저장 안 하고 나가기':'← 닫기')+'</button><h1 class="g">그립 정하기</h1><button data-a="undo2"'+(t.undo.length?'':' disabled')+'>↶</button></div><p class="mute">아래에서 그립을 고르고 홀드를 누르면 칠해져요. 같은 그립으로 다시 누르면 지워져요. <b>'+done+' / '+t.holds.length+'개</b> 정함</p>'+
-      '<div class="scroll" id="scroll" style="max-height:56vh">'+s+'</svg></div><div class="row"><button data-a="zoom" data-v="-1"'+(S.zoom<=1?' disabled':'')+'>－ 축소</button><button data-a="zoom" data-v="1"'+(S.zoom>=MAXZ?' disabled':'')+'>＋ 확대</button><span class="mute g">두 손가락으로도 확대돼요</span></div>'+
-      '<div class="wrap">'+GRIPS.map(function(x){return '<button class="'+(S.paint===x[0]?'on':'')+'" data-a="paint" data-v="'+x[0]+'"><span style="color:'+GCOL[x[0]]+'">● </span>'+x[1]+'</button>'}).join('')+'</div>'+
-      '<div class="row"><button class="g" data-a="levels">1~4단계 정하기</button></div>'+
-      '<div class="row"><button class="pri g" data-a="hsave"'+(S.busy?' disabled':'')+'>저장</button></div>'}
   t.holds.forEach(function(h,i){var d=path(h,w.ar,0),on=i===t.sel;s+='<path d="'+d+'" fill="'+(on?'#FF3D6E':'none')+'" fill-opacity=".35" stroke="#000" stroke-opacity=".5" stroke-width="'+3*px+'"/><path d="'+d+'" fill="none" stroke="'+(on?'#FF3D6E':'#fff')+'" stroke-width="'+(on?3:1.4)*px+'"/>'});
   return '<div class="row"><button data-a="setclose">'+(S.armed==='leave'?'저장 안 하고 나가기':'← 닫기')+'</button><h1 class="g">홀드 등록</h1></div><p class="mute">'+esc(w.name)+' · '+t.holds.length+'개. 빈 곳을 누르면 추가, 홀드를 누르면 선택돼요.</p>'+
     '<div class="scroll" id="scroll">'+s+'</svg></div><div class="row"><button data-a="zoom" data-v="-1"'+(S.zoom<=1?' disabled':'')+'>－ 축소</button><button data-a="zoom" data-v="1"'+(S.zoom>=MAXZ?' disabled':'')+'>＋ 확대</button><button class="g" data-a="undo2"'+(t.undo.length?'':' disabled')+'>↶ 되돌리기</button></div>'+
     '<div class="row"><button class="g" data-a="size" data-v="0.87"'+(sel?'':' disabled')+'>작게</button><button class="g" data-a="size" data-v="1.15"'+(sel?'':' disabled')+'>크게</button><button class="g '+(t.move?'on':'')+'" data-a="move"'+(sel?'':' disabled')+'>'+(t.move?'옮길 곳 누르기':'옮기기')+'</button><button class="g" data-a="hdel"'+(sel?'':' disabled')+'>삭제</button></div>'+
     '<div class="row"><button class="g '+(S.fresh?'on':'')+'" data-a="fresh" aria-pressed="'+!!S.fresh+'">'+(S.fresh?'홀드 자리를 누르세요':'＋ 겹친 자리에 새 홀드 찍기')+'</button></div>'+
     '<div class="row"><button data-a="clear"'+(t.holds.length?'':' disabled')+'>'+(S.armed==='clear'?'정말 지우기':'전체 지우기')+'</button><button class="pri g" data-a="hsave"'+(S.busy?' disabled':'')+'>저장</button></div>'}
-function levelView(){var t=S.setup,w=wall(t.wallId),u=Math.round(H(w.ar)),src=image(w.id),type=S.lvtype;
-  var list=t.holds.map(function(h,i){return{h:h,i:i}}).filter(function(o){return o.h.g===type}).sort(function(a,b){return a.h.y-b.h.y||a.h.x-b.h.x});
-  var done=list.filter(function(o){return o.h.lv}).length;
-  return '<div class="row"><button data-a="lvclose">← 그립</button><h1 class="g">단계 정하기</h1><button data-a="undo2"'+(t.undo.length?'':' disabled')+'>↶</button></div>'+
-    '<div class="wrap">'+GRIPS.map(function(x){var all=t.holds.filter(function(h){return h.g===x[0]}),d=all.filter(function(h){return h.lv}).length;return '<button class="'+(type===x[0]?'on':'')+'" data-a="lvtype" data-v="'+x[0]+'">'+x[1]+' <small>'+d+'/'+all.length+'</small></button>'}).join('')+'</div>'+
-    '<p class="mute"><b>1</b> 가장 잘 잡힘(쉬움) → <b>4</b> 가장 잡기 어려움. 그립이 틀리면 아래 칸에서 바꾸세요. <b>'+done+' / '+list.length+'개</b> 정함</p>'+
-    list.map(function(o,n){var h=o.h,c=Math.max(h.r*3.4,70),cx=h.x*1000,cy=h.y*u;
-      return '<div class="jug"><svg viewBox="'+(cx-c/2)+' '+(cy-c/2)+' '+c+' '+c+'" role="img" aria-label="'+(n+1)+'번 홀드">'+(src?'<image href="'+esc(src)+'" width="1000" height="'+u+'" preserveAspectRatio="none"/>':'')+'<path d="'+path(h,w.ar,c/40)+'" fill="none" stroke="#fff" stroke-width="'+c/70+'"/></svg>'+
-        '<div class="g"><b>'+(n+1)+'번</b><div class="lv">'+[1,2,3,4].map(function(k){return '<button class="'+(h.lv===k?'on':'')+'" data-a="lv" data-v="'+k+'" data-i="'+o.i+'" aria-pressed="'+(h.lv===k)+'">'+k+'</button>'}).join('')+'</div>'+
-        '<select data-i="'+o.i+'" aria-label="'+(n+1)+'번 그립">'+GRIPS.map(function(x){return '<option value="'+x[0]+'"'+(h.g===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div></div>'}).join('')+
-    (list.length?'':'<p class="mute">이 그립의 홀드가 없어요.</p>')+
-    '<div class="savebar"><button class="pri" data-a="hsave"'+(S.busy?' disabled':'')+'>저장</button></div>'}
+/* 홀드 201개를 한 목록에서: 종류와 1~5단계. 사진은 배경 한 장을 잘라 보여 줘서 가볍고, 누를 때는 그 줄만 바꾼다 */
+var TH=96,saveTimer=0,saving=false,again=false;
+function thumb(h,w,u,wide){var c=Math.max(h.r*3.4,70)*(wide?3:1),x=h.x*1000-c/2,y=h.y*u-c/2,k=TH/c;
+  return '<div class="th" data-a="hwide" role="button" aria-label="넓게 보기" style="background-size:'+1000*k+'px '+u*k+'px;background-position:'+(-x*k)+'px '+(-y*k)+'px"><svg viewBox="'+x+' '+y+' '+c+' '+c+'"><path d="'+path(h,w.ar,c/40)+'" fill="none" stroke="#fff" stroke-width="'+c/60+'"/></svg></div>'}
+function decided(h){return !!(h.g&&h.lv)}
+function countText(){var t=S.setup;return t.holds.filter(decided).length+' / '+t.holds.length+'개'}
+function holdsView(){var t=S.setup,w=wall(t.wallId),u=Math.round(H(w.ar)),src=image(w.id),tilt=w.id==='w1130'&&window.StkGrade;
+  var list=t.holds.map(function(h,i){return{h:h,i:i}}).sort(function(a,b){return a.h.y-b.h.y||a.h.x-b.h.x});
+  return (src?'<style>.th{background-image:url("'+src+'")}</style>':'')+
+    '<div class="topbar"><div class="row"><button data-a="hfin">← 닫기</button><h1 class="g">홀드 정하기</h1><button data-a="hundo" aria-label="되돌리기"'+(t.undo.length?'':' disabled')+'>↶</button></div>'+
+    '<div class="row"><b class="g" id="hcount">'+countText()+'</b><button class="'+(t.todo?'on':'')+'" data-a="htodo" aria-pressed="'+!!t.todo+'">안 정한 것만</button></div></div>'+
+    '<p class="mute">홀드마다 <b>종류</b>와 <b>단계</b>(1 가장 쉬움 → 5 가장 어려움)를 누르세요. 벽 각도는 계산할 때 따로 반영해요. 사진을 누르면 주변까지 보여요.</p>'+
+    list.map(function(o,n){var h=o.h;if(t.todo&&decided(h))return '';
+      return '<div class="hc'+(decided(h)?' done':'')+'" data-i="'+o.i+'" data-n="'+(n+1)+'"><div class="top">'+thumb(h,w,u,false)+'<div class="g"><b>'+(n+1)+'번</b>'+(tilt?' <span class="mute">오버행 '+window.StkGrade.overhang(h.y)+'°</span>':'')+
+        '<div class="ty">'+GRIPS.map(function(x){return '<button class="'+(h.g===x[0]?'on':'')+'" data-a="hg" data-v="'+x[0]+'" aria-pressed="'+(h.g===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div></div>'+
+        '<div class="lv">'+[1,2,3,4,5].map(function(k){return '<button class="'+(h.lv===k?'on':'')+'" data-a="hl" data-v="'+k+'" aria-pressed="'+(h.lv===k)+'">'+k+'</button>'}).join('')+'</div></div>'}).join('')+
+    '<div class="savebar"><div class="mute" id="hstate" role="status">'+(t.state||'누를 때마다 자동으로 저장돼요')+'</div><button class="pri" data-a="hfin"'+(S.busy?' disabled':'')+'>저장하고 AI 문제 난이도 갱신</button></div>'}
+function setState(m){if(S.setup)S.setup.state=m;var e=document.getElementById('hstate');if(e)e.textContent=m}
+function queueSave(ms){clearTimeout(saveTimer);saveTimer=setTimeout(autoSave,ms||900);setState('저장 중…')}
+function putHolds(t,list){return call('stk_save_wall_holds',{p_wall:t.wallId,p_holds:list}).then(function(){var w=wall(t.wallId);if(w)w.holds=list})}
+function autoSave(){clearTimeout(saveTimer);saveTimer=0;var t=S.setup;if(saving){again=true;return}saving=true;
+  putHolds(t,t.holds).then(function(){saving=false;if(again){again=false;return autoSave()}setState('저장됐어요')},function(){saving=false;again=false;setState('저장이 안 됐어요. 인터넷을 확인해 주세요. 다시 시도 중…');queueSave(5000)})}
+function finishHolds(){var t=S.setup;if(S.busy)return;if(!t.changed){S.view='list';return render()}
+  if(saving){setState('저장 중…');return void setTimeout(finishHolds,300)}
+  clearTimeout(saveTimer);saveTimer=0;S.busy=true;render();
+  putHolds(t,t.holds).then(function(){return regrade(t.wallId,t.holds)}).then(function(n){return sync().then(function(){S.busy=false;t.changed=false;S.view='list';toast('저장했어요'+(n?' · AI 문제 '+n+'개 난이도 갱신':''));render()})}).catch(fail)}
+function paintCard(card){var t=S.setup,h=t.holds[+card.dataset.i];card.querySelectorAll('[data-a=hg],[data-a=hl]').forEach(function(b){var on=b.dataset.a==='hg'?h.g===b.dataset.v:h.lv===+b.dataset.v;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});card.className='hc'+(decided(h)?' done':'');document.getElementById('hcount').textContent=countText()}
+function holdsClick(el){var t=S.setup,a=el.dataset.a,card=el.closest('.hc');
+  if(a==='hfin')return finishHolds();
+  if(a==='htodo'){t.todo=!t.todo;lastView=null;return render()}
+  if(a==='hundo'){var pv=t.undo.pop();if(pv){t.holds=pv;t.changed=true;queueSave()}return render()}
+  if(!card)return;var i=+card.dataset.i;
+  if(a==='hwide'){card.wide=!card.wide;var w=wall(t.wallId),d=document.createElement('div');d.innerHTML=thumb(t.holds[i],w,Math.round(H(w.ar)),card.wide);return void el.replaceWith(d.firstChild)}
+  var o=Object.assign({},t.holds[i]),list=t.holds.slice();if(a==='hg')o.g=el.dataset.v;else o.lv=+el.dataset.v;list[i]=o;
+  t.undo.push(t.holds);if(t.undo.length>40)t.undo.shift();t.holds=list;t.changed=true;paintCard(card);
+  var u=document.querySelector('[data-a=hundo]');if(u)u.disabled=false;queueSave()}
 function setHolds(next){var t=S.setup;t.undo.push(t.holds);if(t.undo.length>40)t.undo.shift();t.holds=next;S.armed=false}
 function moved(h,x,y){var dx=x-h.x,dy=y-h.y,n={x:+x.toFixed(4),y:+y.toFixed(4),r:h.r};if(h.g)n.g=h.g;if(h.lv)n.lv=h.lv;if(h.p)n.p=h.p.map(function(v,i){return +(v+(i%2?dy:dx)).toFixed(4)});return n}
 function setupTap(e){var el=document.getElementById('wallsvg'),b=el.getBoundingClientRect(),t=S.setup,w=wall(t.wallId),unit=b.width/1000,x=(e.clientX-b.left)/unit,y=(e.clientY-b.top)/unit,fx=x/1000,fy=y*w.ar/1000;
   if(t.move&&t.holds[t.sel]){var n=t.holds.slice();n[t.sel]=moved(n[t.sel],fx,fy);setHolds(n);t.move=false;return render()}
   var i=S.fresh?-1:hit(t.holds,x,y,1/unit,w.ar);
-  if(S.paint){if(i>=0){var pl=t.holds.slice(),o=Object.assign({},pl[i]);delete o.lv;if(o.g===S.paint)delete o.g;else o.g=S.paint;pl[i]=o;setHolds(pl);render()}return}
   if(i>=0)t.sel=i;else{if(t.holds.length>=600)return toast('홀드는 600개까지 등록할 수 있어요');setHolds(t.holds.concat([{x:+fx.toFixed(4),y:+fy.toFixed(4),r:newR(1/unit)}]));t.sel=t.holds.length-1;S.fresh=false}
   S.armed=false;render()}
 function addWallView(){var a=S.addwall;
@@ -155,11 +174,11 @@ function pickPhoto(file){var url=URL.createObjectURL(file),im=new Image();
   im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas'),q=.82,data;c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
     do{data=c.toDataURL('image/jpeg',q);q-=.12}while(data.length>1450000&&q>.3);URL.revokeObjectURL(url);S.addwall.img=data;S.addwall.ar=Math.max(.2,Math.min(5,c.width/c.height));render()};
   im.onerror=function(){URL.revokeObjectURL(url);toast('사진을 읽지 못했어요')};im.src=url}
-app.addEventListener('change',function(e){if(S.view==='setup'&&S.lvtype&&e.target.tagName==='SELECT'){var t=S.setup,i=+e.target.dataset.i,n=t.holds.slice(),o=Object.assign({},n[i]);o.g=e.target.value;delete o.lv;n[i]=o;setHolds(n);return render()}if(e.target.id==='w-file'&&e.target.files[0]){S.addwall.name=document.getElementById('w-name').value;pickPhoto(e.target.files[0])}});
+app.addEventListener('change',function(e){if(e.target.id==='w-file'&&e.target.files[0]){S.addwall.name=document.getElementById('w-name').value;pickPhoto(e.target.files[0])}});
 var lastView='',lastZoom=1;
 function render(){if(!D)return;var sc=document.getElementById('scroll'),x=sc?sc.scrollLeft:0,y=sc?sc.scrollTop:0,wy=window.scrollY,c=document.getElementById('cmt'),ct=c?c.value:'';
   var fx=sc?(x+sc.clientWidth/2)/sc.scrollWidth:0,fy=sc?(y+sc.clientHeight/2)/sc.scrollHeight:0;
-  app.innerHTML=S.view==='detail'?detailView():S.view==='make'?makeView():S.view==='rank'?rankView():S.view==='setup'?(S.lvtype?levelView():setupView()):S.view==='addwall'?addWallView():listView();
+  app.innerHTML=S.view==='detail'?detailView():S.view==='make'?makeView():S.view==='rank'?rankView():S.view==='setup'?(S.holdlist?holdsView():setupView()):S.view==='addwall'?addWallView():listView();
   var key=S.view+':'+S.id;if(key===lastView){sc=document.getElementById('scroll');if(sc){if(S.zoom!==lastZoom){x=fx*sc.scrollWidth-sc.clientWidth/2;y=fy*sc.scrollHeight-sc.clientHeight/2}sc.scrollLeft=x;sc.scrollTop=y}window.scrollTo(0,wy);c=document.getElementById('cmt');if(c)c.value=ct}else window.scrollTo(0,0);lastView=key;lastZoom=S.zoom}
 var pinch=null;
 function two(e){var a=e.touches[0],b=e.touches[1];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
@@ -176,7 +195,7 @@ function saveLog(id,patch){var l=logOf(id),n={},k;for(k in l)n[k]=l[k];for(k in 
   clearTimeout(timers[id]);timers[id]=setTimeout(function(){flush(id)},600)}
 function flush(id){if(!timers[id])return;clearTimeout(timers[id]);delete timers[id];var n=logOf(id);
   call('stk_set_log',{p_id:id,p_tries:n.tries,p_sent:n.sent,p_flash:n.flash,p_liked:n.liked,p_vote:n.vote}).then(sync).then(function(){if(S.view!=='make')render()}).catch(fail)}
-window.addEventListener('pagehide',function(){Object.keys(timers).forEach(flush)});
+window.addEventListener('pagehide',function(){if(saveTimer)autoSave();Object.keys(timers).forEach(flush)});
 function inside(p,x,y){var on=false;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])on=!on;return on}
 /* 윤곽선까지의 거리 */
 function edge(p,x,y){var m=1e9;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2){var ax=p[j],ay=p[j+1],dx=p[i]-ax,dy=p[i+1]-ay,l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l)):0;m=Math.min(m,Math.hypot(ax+k*dx-x,ay+k*dy-y))}return m}
@@ -208,26 +227,23 @@ function draft(p){return p?{id:p.id,wallId:p.wallId,holds:p.holds.filter(functio
 app.addEventListener('click',function(e){
   if(S.view==='make'&&e.target.closest('#wallsvg'))return tap(e);
   if(S.view==='setup'&&e.target.closest('#wallsvg'))return setupTap(e);
-  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,v=el.dataset.v,id=S.id,l=id?logOf(id):null,f=S.draft;if(a!=='fresh'&&a!=='zoom')S.fresh=false;
+  var el=e.target.closest('[data-a]');if(!el)return;if(S.view==='setup'&&S.holdlist)return holdsClick(el);var a=el.dataset.a,v=el.dataset.v,id=S.id,l=id?logOf(id):null,f=S.draft;if(a!=='fresh'&&a!=='zoom')S.fresh=false;
   if(S.view==='make')keep();
   var t=S.setup;
   if(a==='home'){S.view='list';S.id=null;return render()}
   if(a==='rank'){S.view='rank';S.id=null;loadRank();return render()}
   if(a==='rankwall'){S.wall=v;loadRank();return render()}
   if(a==='addwall'){S.view='addwall';S.addwall={name:'',img:'',ar:1};return render()}
-  if(a==='setup'||a==='gripset'){var w0=wall(S.wall);S.view='setup';S.zoom=1;S.armed=false;S.paint=a==='gripset'?'j':'';S.lvtype='';S.setup={wallId:S.wall,holds:guides(w0).slice(),sel:-1,move:false,undo:[]};return render()}
+  if(a==='setup'||a==='gripset'){var w0=wall(S.wall);S.view='setup';S.zoom=1;S.armed=false;S.holdlist=a==='gripset';S.setup={wallId:S.wall,holds:guides(w0).slice(),sel:-1,move:false,undo:[]};return render()}
   if(a==='setclose'){if(t.undo.length&&S.armed!=='leave'){S.armed='leave';return render()}S.view='list';S.armed=false;return render()}
   if(a==='undo2'){var pv=t.undo.pop();if(pv){t.holds=pv;t.sel=-1;t.move=false}return render()}
   if(a==='size'){var h0=t.holds[t.sel];if(!h0)return;var n=t.holds.slice();n[t.sel]=resize(h0,+v);setHolds(n);return render()}
-  if(a==='paint'){S.paint=v;return render()}
-  if(a==='levels'||a==='lvtype'||a==='lvclose'){S.lvtype=a==='levels'?'j':a==='lvtype'?v:'';S.armed=false;lastView=null;return render()}
-  if(a==='lv'){var li=+el.dataset.i,lh=t.holds[li];if(!lh)return;var lp=t.holds.slice(),lo=Object.assign({},lh);if(lo.lv===+v)delete lo.lv;else lo.lv=+v;lp[li]=lo;setHolds(lp);return render()}
   if(a==='fresh'){S.fresh=!S.fresh;return render()}
   if(a==='own'){var o0=f.holds[f.sel];if(!o0)return;var ol=f.holds.slice();ol[f.sel]=resize(o0,+v);f.undo.push(f.holds);f.holds=ol;return render()}
   if(a==='move'){t.move=!t.move;return render()}
   if(a==='hdel'){var m=t.holds.slice();m.splice(t.sel,1);setHolds(m);t.sel=-1;t.move=false;return render()}
   if(a==='clear'){if(S.armed!=='clear'){S.armed='clear';return render()}setHolds([]);t.sel=-1;t.move=false;return render()}
-  if(a==='hsave'){if(S.busy)return;S.busy=true;render();return void call('stk_save_wall_holds',{p_wall:t.wallId,p_holds:t.holds}).then(function(){return regrade(t.wallId,t.holds)}).then(function(n){return sync().then(function(){S.busy=false;if(S.paint)t.undo=[];else S.view='list';S.armed=false;toast((S.paint?'그립을':'홀드 '+t.holds.length+'개를')+' 저장했어요'+(n?' · AI 문제 '+n+'개 난이도 갱신':''));render()})}).catch(fail)}
+  if(a==='hsave'){if(S.busy)return;S.busy=true;render();return void call('stk_save_wall_holds',{p_wall:t.wallId,p_holds:t.holds}).then(function(){return regrade(t.wallId,t.holds)}).then(function(n){return sync().then(function(){S.busy=false;S.view='list';S.armed=false;toast('홀드 '+t.holds.length+'개를 저장했어요'+(n?' · AI 문제 '+n+'개 난이도 갱신':''));render()})}).catch(fail)}
   if(a==='wsave'){var ad=S.addwall;ad.name=document.getElementById('w-name').value.trim();if(!ad.name)return toast('벽 이름을 입력하세요');if(S.busy||!ad.img)return;S.busy=true;render();
     return void call('stk_add_wall',{p_name:ad.name,p_image:ad.img,p_ar:ad.ar}).then(function(id){images[id]=ad.img;return sync().then(function(){S.busy=false;S.wall=id;S.view='setup';S.zoom=1;S.setup={wallId:id,holds:[],sel:-1,move:false,undo:[]};toast('벽을 올렸어요. 이제 홀드를 눌러 등록하세요');render()})}).catch(fail)}
   if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='wall')S.wall=v;

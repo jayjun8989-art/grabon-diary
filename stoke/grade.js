@@ -6,7 +6,7 @@
   var ANGLES = [39, 45, 49, 53, 56.5, 60, 64, 68].map(function (r) { return 90 - r; });
   var HEIGHTS = ANGLES.map(function (a) { return PANEL * Math.cos(a * Math.PI / 180); });
   var CM = HEIGHTS.reduce(function (s, h) { return s + h; }, 0) / (BOTTOM - 40);
-  var BASE = { j: 0.2, n: 1.4, p: 2.2, c: 2.6, s: 2.8, t: 4.5 };
+  var BASE = { j: 0.2, n: 1.4, p: 2.2, c: 2.6, s: 3.1, t: 4.5 };
   /* 점수 → V1~V8 경계 */
   var CUT = [6.6, 7.6, 8.5, 9.4, 10.4, 11.6, 13.2];
 
@@ -23,17 +23,19 @@
 
   function same(a, b) { return Math.abs(a.x - b.x) < 0.004 && Math.abs(a.y - b.y) < 0.004; }
 
+  /* 종류별로 벽 각도를 타는 정도. 슬로퍼가 가장 많이 탄다 */
+  var TILT = { j: 0.15, n: 0.25, p: 0.3, c: 0.3, s: 0.6, t: 0.2 };
+
   function grip(h) {
     var g = BASE[h.g] != null ? h.g : 'n', r = h.r, v = BASE[g];
-    /* 대표가 1(쉬움)~4(어려움) 단계를 정한 홀드는 크기 대신 단계를 쓴다 */
-    if (h.lv >= 1 && h.lv <= 4) {
-      v += (g === 'j' ? [0, 0.4, 0.8, 1.2] : [-0.6, -0.2, 0.2, 0.6])[h.lv - 1];
-      if (g === 's') v += Math.max(0, angle(h.y * H) - 25) / 25 * 0.8;
-    }
+    /* 대표가 1(쉬움)~5(어려움) 단계를 정한 홀드는 크기 대신 단계를 쓴다 */
+    if (h.lv >= 1 && h.lv <= 5) v += (g === 'j' ? [0, 0.3, 0.6, 0.9, 1.2] : [-0.7, -0.35, 0, 0.35, 0.7])[h.lv - 1];
     else if (g === 'j' || g === 'n') v += r < 16 ? 0.6 : r > 30 ? -0.3 : 0;
     else if (g === 'c') v += r < 12 ? 0.8 : r < 16 ? 0.3 : r > 22 ? -0.3 : 0;
-    else if (g === 's') { v += r > 45 ? -0.3 : r < 18 ? 0.5 : 0; v += Math.max(0, angle(h.y * H) - 25) / 25 * 0.8; }
+    else if (g === 's') v += r > 45 ? -0.3 : r < 18 ? 0.5 : 0;
     else if (g === 'p') v += r > 30 ? -0.3 : r < 16 ? 0.3 : 0;
+    /* 가운데 각도(37°)보다 누운 곳은 조금 어렵게, 서 있는 곳은 조금 쉽게 */
+    v += (angle(h.y * H) - 37) / 14 * TILT[g];
     return Math.max(0, v);
   }
 
@@ -72,7 +74,7 @@
     return v;
   }
 
-  var api = { score: score, grade: grade, grip: grip, CUT: CUT };
+  var api = { score: score, grade: grade, grip: grip, CUT: CUT, overhang: function (y) { return Math.round(angle(y * H)); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StkGrade = api;
 })(this);

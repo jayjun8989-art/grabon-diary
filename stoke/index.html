@@ -29,7 +29,7 @@ h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-s
 .tag{display:inline-block;min-width:44px;text-align:center;border-radius:6px;color:#0B0C0E;font-weight:900;font-size:13px;padding:2px 6px;margin-right:8px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000;border:1px solid #2E313A;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9}
 </style></head><body><div id="app"><p class="mute">불러오는 중…</p></div>
-<script src="grade.js?v=96"></script>
+<script src="grade.js?v=97"></script>
 <script>
 (function(){
 var URL_='https://iknidqosbmqzgkhfaktc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
@@ -69,8 +69,11 @@ function path(h,ar,grow){var u=H(ar),cx=h.x*1000,cy=h.y*u;
   if(h.p&&h.p.length>=6){var o=[];for(var i=0;i<h.p.length;i+=2){var x=h.p[i]*1000,y=h.p[i+1]*u,d=Math.hypot(x-cx,y-cy)||1;o.push((x+(x-cx)/d*grow).toFixed(1)+' '+(y+(y-cy)/d*grow).toFixed(1))}return 'M'+o.join('L')+'Z'}
   var r=h.r+grow;return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0Z'}
 function shaped(holds,w){var g=guides(w);return holds.filter(function(h){return HOLD[h.t]}).map(function(h){var m=h.p?null:g.filter(function(x){return same(x,h)})[0];return m?{x:m.x,y:m.y,r:m.r,p:m.p,t:h.t}:h})}
+/* 메인 벽 검정 테이프 오른쪽은 스프레이월이 아니다 (사진 1591×1670 기준 직선) */
+function offWall(id,fx,fy){return id==='w1130'&&fx*1591>1483-(fy*1670-1024)*.152}
+function offShade(id,u){if(id!=='w1130')return '';var at=function(py){return ((1483-(py-1024)*.152)/1591*1000).toFixed(1)};return '<path d="M'+at(0)+' 0H1000V'+u+'H'+at(1670)+'Z" fill="#000" fill-opacity=".62" pointer-events="none"/>'}
 function svg(w,holds,dim,pick,grip){var u=Math.round(H(w.ar)),src=image(w.id),px=1000/(Math.min(window.innerWidth,680)-28)/S.zoom,list=shaped(holds,w);
-  var s='<svg id="wallsvg" viewBox="0 0 1000 '+u+'" style="width:'+S.zoom*100+'%" role="img" aria-label="벽 사진">'+(src?'<image href="'+esc(src)+'" width="1000" height="'+u+'" preserveAspectRatio="none"/>':'');
+  var s='<svg id="wallsvg" viewBox="0 0 1000 '+u+'" style="width:'+S.zoom*100+'%" role="img" aria-label="벽 사진">'+(src?'<image href="'+esc(src)+'" width="1000" height="'+u+'" preserveAspectRatio="none"/>':'')+offShade(w.id,u);
   if(dim&&list.length)s+='<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="'+u+'"><rect width="1000" height="'+u+'" fill="#fff"/>'+list.map(function(h){return '<path d="'+path(h,w.ar,5)+'" fill="#000"/>'}).join('')+'</mask><rect width="1000" height="'+u+'" fill="#000" fill-opacity=".62" mask="url(#m)"/>';
   if(grip)guides(w).forEach(function(h){var g=h.g;if(!g)return;if(grip!=='all'&&grip!==g)return;var d=path(h,w.ar,px);s+='<path d="'+d+'" fill="'+GCOL[g]+'" fill-opacity="'+(grip==='all'?0:.35)+'" stroke="'+GCOL[g]+'" stroke-width="'+1.8*px+'"/>'});
   list.forEach(function(h){var c=HOLD[h.t][0],d=path(h,w.ar,2*px);s+='<path d="'+d+'" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="'+5*px+'"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+2.8*px+'"/>'+(h.t==='s'?'<path d="'+path(h,w.ar,6.5*px)+'" fill="none" stroke="'+c+'" stroke-width="'+1.5*px+'"/>':'')});
@@ -164,6 +167,7 @@ function holdsClick(el){var t=S.setup,a=el.dataset.a,card=el.closest('.hc');
 function setHolds(next){var t=S.setup;t.undo.push(t.holds);if(t.undo.length>40)t.undo.shift();t.holds=next;S.armed=false}
 function moved(h,x,y){var dx=x-h.x,dy=y-h.y,n={x:+x.toFixed(4),y:+y.toFixed(4),r:h.r};if(h.g)n.g=h.g;if(h.lv)n.lv=h.lv;if(h.p)n.p=h.p.map(function(v,i){return +(v+(i%2?dy:dx)).toFixed(4)});return n}
 function setupTap(e){var el=document.getElementById('wallsvg'),b=el.getBoundingClientRect(),t=S.setup,w=wall(t.wallId),unit=b.width/1000,x=(e.clientX-b.left)/unit,y=(e.clientY-b.top)/unit,fx=x/1000,fy=y*w.ar/1000;
+  if(offWall(w.id,x/1000,y*w.ar/1000))return toast('검정 테이프 오른쪽은 스프레이월이 아니에요');
   if(t.move&&t.holds[t.sel]){var n=t.holds.slice();n[t.sel]=moved(n[t.sel],fx,fy);setHolds(n);t.move=false;return render()}
   var i=S.fresh?-1:hit(t.holds,x,y,1/unit,w.ar);
   if(i>=0)t.sel=i;else{if(t.holds.length>=600)return toast('홀드는 600개까지 등록할 수 있어요');setHolds(t.holds.concat([{x:+fx.toFixed(4),y:+fy.toFixed(4),r:newR(1/unit)}]));t.sel=t.holds.length-1;S.fresh=false}
@@ -218,6 +222,7 @@ function regrade(wallId,list){
   return todo.reduce(function(c,d){return c.then(function(){return call('stk_save_problem',{p_data:d})})},Promise.resolve()).then(function(){return todo.length})}
 function keep(){var n=document.getElementById('f-name'),m=document.getElementById('f-note');if(n)S.draft.name=n.value;if(m)S.draft.note=m.value}
 function tap(e){var el=document.getElementById('wallsvg'),b=el.getBoundingClientRect(),f=S.draft,w=wall(f.wallId),unit=b.width/1000,x=(e.clientX-b.left)/unit,y=(e.clientY-b.top)/unit;
+  if(offWall(w.id,x/1000,y*w.ar/1000))return toast('검정 테이프 오른쪽은 스프레이월이 아니에요');
   keep();var free=guides(w).filter(function(g){return !f.holds.some(function(h){return same(h,g)})}),cur=shaped(f.holds,w),px=1/unit,i=S.fresh?-1:hit(cur.concat(free),x,y,px,w.ar),next=f.holds.slice();
   if(i>=0&&i<cur.length){f.sel=i;return render()}
   else{if(next.length>=80)return toast('홀드는 80개까지 고를 수 있어요');

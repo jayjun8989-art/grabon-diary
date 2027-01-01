@@ -29,14 +29,14 @@ h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-s
 .tag{display:inline-block;min-width:44px;text-align:center;border-radius:6px;color:#0B0C0E;font-weight:900;font-size:13px;padding:2px 6px;margin-right:8px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000;border:1px solid #2E313A;padding:10px 16px;border-radius:12px;max-width:90%;z-index:9}
 </style></head><body><div id="app"><p class="mute">불러오는 중…</p></div>
-<script src="grade.js?v=97"></script>
+<script src="grade.js?v=99"></script>
 <script>
 (function(){
 var URL_='https://iknidqosbmqzgkhfaktc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
 var MODE=/[?&]m=a/.test(location.search)?'a':'m';
 var GB=MODE==='a'?'gb_tok_a':'gb_tok',CK='gb_stk_'+MODE;
 var GRADE_COLOR=['#e8e8e8','#ffe066','#ffb347','#7ee081','#5fd1c4','#62a8ff','#8f7bff','#d572ff','#ff6fa8','#ff4d4d','#e0584a','#a0a0a0','#8a8a8a'];
-var BANDS=[['전체',0,12],['V0–2',0,2],['V3–4',3,4],['V5–6',5,6],['V7+',7,12]];
+var BANDS=[['전체',0,12],['V0–2',0,2],['V3–4',3,4],['V5–6',5,6],['V7–8',7,8],['V9+',9,12]];
 var HOLD={s:['#2EE66B','시작'],h:['#FF3D6E','홀드'],t:['#FFD23F','탑'],f:['#35D0FF','발']};
 var FEET={open:'발은 아무 홀드나 밟아도 돼요.',follow:'발도 표시된 홀드만 밟아요.',marked:'발도 표시된 홀드만 밟아요.',none:'발을 쓰지 않고 올라가요.'};
 var TAGS=['크림프','슬로퍼','핀치','저그','다이노','밸런스','파워','지구력','힐훅','토훅'];
@@ -82,8 +82,12 @@ function svg(w,holds,dim,pick,grip){var u=Math.round(H(w.ar)),src=image(w.id),px
   return '<div class="scroll" id="scroll">'+s+'</svg></div><div class="row"><button data-a="zoom" data-v="-1"'+(S.zoom<=1?' disabled':'')+'>－ 축소</button><button data-a="zoom" data-v="1"'+(S.zoom>=MAXZ?' disabled':'')+'>＋ 확대</button><span class="mute g">두 손가락으로도 확대돼요</span></div>'}
 function gr(g){return '<span class="gr" style="background:'+GRADE_COLOR[g]+'">V'+g+'</span>'}
 /* ---- 화면 ---- */
-function listView(){var b=BANDS[S.band],on=D.problems.filter(function(p){return p.wallId===S.wall});
-  var shown=on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id))&&(S.who==='all'||(S.who==='member')===!!p.by)}).sort(function(a,c){return a.grade-c.grade||String(a.name).localeCompare(String(c.name),'ko',{numeric:true})});
+function shownList(){var b=BANDS[S.band],on=D.problems.filter(function(p){return p.wallId===S.wall});
+  return on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id))&&(S.who==='all'||(S.who==='member')===!!p.by)}).sort(function(a,c){return a.grade-c.grade||String(a.name).localeCompare(String(c.name),'ko',{numeric:true})});}
+/* 문제 화면에서 옆으로 넘기기: 목록에서 보던 순서 그대로 */
+function seqNow(){var q=(S.seq||[]).filter(function(i){return prob(i)});return q.indexOf(S.id)>=0?q:shownList().map(function(p){return p.id})}
+function go(step){var q=seqNow(),i=q.indexOf(S.id),n=q[i+step];if(i<0)return;if(!n)return toast(step>0?'마지막 문제예요':'첫 문제예요');flush(S.id);S.id=n;S.zoom=1;S.detail=null;S.armed=false;render();loadDetail()}
+function listView(){var shown=shownList();
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
   return '<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
     (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
@@ -92,8 +96,10 @@ function listView(){var b=BANDS[S.band],on=D.problems.filter(function(p){return 
     '<div class="chips">'+BANDS.map(function(x,i){return '<button class="'+(i===S.band?'on':'')+'" data-a="band" data-v="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+[['all','전체'],['todo','미완등'],['sent','완등'],['liked','좋아요'],['mine','내가 만든']].map(function(x){return '<button class="'+(x[0]===S.state?'on':'')+'" data-a="state" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     (shown.length?shown.map(function(p){var l=logOf(p.id);return '<button class="item" data-a="open" data-v="'+p.id+'">'+gr(p.grade)+'<span class="t"><b>'+(p.private?'🔒 ':'')+esc(p.name)+'</b><span class="mute">'+esc(p.setter||'AI')+' · 완등 '+p.sends+' · ♥ '+p.likes+' · 댓글 '+p.comments+'</span></span><span class="mark">'+(l.flash?'⚡':l.sent?'✓':'')+'</span></button>'}).join(''):'<p class="mute" style="text-align:center;padding:40px 0">조건에 맞는 문제가 없어요.</p>')}
+function navRow(){var q=seqNow(),i=q.indexOf(S.id);if(i<0||q.length<2)return '';
+  return '<div class="row"><button data-a="prev" aria-label="이전 문제"'+(i?'':' disabled')+'>‹ 이전</button><span class="mute g" style="text-align:center">'+(i+1)+' / '+q.length+' · 옆으로 넘겨도 돼요</span><button data-a="next" aria-label="다음 문제"'+(i<q.length-1?'':' disabled')+'>다음 ›</button></div>'}
 function detailView(){var p=prob(S.id);if(!p){S.view='list';return listView()}var w=wall(p.wallId),l=logOf(p.id),d=S.detail,adm=D.me.admin,mine=p.by===D.me.id;
-  var h='<div class="row"><button data-a="back">← 목록</button><span class="g"></span>'+(mine||adm?'<button data-a="edit">홀드·난이도 수정</button>':'')+'</div><div class="row">'+gr(p.grade)+'<div class="g"><h1>'+esc(p.name)+'</h1><div class="mute">'+(p.setter?'세터 '+esc(p.setter):'AI 세팅')+' · 완등 '+p.sends+'명 · ♥ '+p.likes+(p.crowd!=null?' · 체감 V'+p.crowd:'')+'</div></div></div>'+svg(w,p.holds,true)+
+  var h='<div class="row"><button data-a="back">← 목록</button><span class="g"></span>'+(mine||adm?'<button data-a="edit">홀드·난이도 수정</button>':'')+'</div>'+navRow()+'<div class="row">'+gr(p.grade)+'<div class="g"><h1>'+esc(p.name)+'</h1><div class="mute">'+(p.setter?'세터 '+esc(p.setter):'AI 세팅')+' · 완등 '+p.sends+'명 · ♥ '+p.likes+(p.crowd!=null?' · 체감 V'+p.crowd:'')+'</div></div></div>'+svg(w,p.holds,true)+
     '<div class="box">'+['s','h','t','f'].filter(function(t){return t!=='f'||p.holds.some(function(h){return h.t==='f'})}).map(function(t){return '<div><span class="tag" style="background:'+HOLD[t][0]+'">'+HOLD[t][1]+'</span>'+({s:'여기서 출발해요',h:'잡고 올라가요',t:'두 손으로 잡으면 성공!',f:'발로 밟는 홀드예요'})[t]+'</div>'}).join('')+'👟 '+(FEET[p.feet]||FEET.open)+'</div>'+
     (p.tags.length?'<div class="wrap">'+p.tags.map(function(t){return '<span class="mute">#'+esc(t)+'</span>'}).join('')+'</div>':'')+(p.note?'<div class="box">'+esc(p.note)+'</div>':'')+
     '<h2>내 기록</h2><div class="row"><button data-a="tries" data-v="-1"'+(l.tries<=(l.sent?1:0)?' disabled':'')+'>−</button><b class="g" style="text-align:center">시도 '+l.tries+'회</b><button data-a="tries" data-v="1">＋</button><button data-a="tries" data-v="5">+5</button></div><div class="row">'+
@@ -194,6 +200,12 @@ app.addEventListener('touchmove',function(e){if(!pinch||e.touches.length!==2)ret
   sc.scrollLeft=pinch.fx*sc.scrollWidth-(t.x-b.left);sc.scrollTop=pinch.fy*sc.scrollHeight-(t.y-b.top)},{passive:false});
 function pinchEnd(e){if(!pinch||e.touches.length>=2)return;S.zoom=Math.round(pinch.now*10)/10;lastZoom=S.zoom;pinch=null;render()}
 app.addEventListener('touchend',pinchEnd);app.addEventListener('touchcancel',pinchEnd);
+var swipe=null;
+app.addEventListener('touchstart',function(e){swipe=null;if(S.view!=='detail'||S.zoom>1||e.touches.length!==1||e.target.closest('input,textarea,.chips'))return;var t=e.touches[0];swipe={x:t.clientX,y:t.clientY,at:Date.now()}},{passive:true});
+app.addEventListener('touchmove',function(e){if(e.touches.length!==1)swipe=null},{passive:true});
+app.addEventListener('touchcancel',function(){swipe=null});
+app.addEventListener('touchend',function(e){var w=swipe;swipe=null;if(!w||S.view!=='detail'||e.touches.length)return;var t=e.changedTouches[0],dx=t.clientX-w.x,dy=t.clientY-w.y;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-w.at>800)return;if(e.cancelable)e.preventDefault();go(dx<0?1:-1)});
 function loadDetail(){var id=S.id;call('stk_problem_detail',{p_id:id}).then(function(d){if(S.id===id){S.detail=d;if(S.view==='detail')render()}}).catch(function(e){toast(e.message)})}
 function fail(e){S.busy=false;toast(e.message);render()}
 function saveLog(id,patch){var l=logOf(id),n={},k;for(k in l)n[k]=l[k];for(k in patch)n[k]=patch[k];D.logs[id]=n;render();
@@ -254,7 +266,8 @@ app.addEventListener('click',function(e){
     return void call('stk_add_wall',{p_name:ad.name,p_image:ad.img,p_ar:ad.ar}).then(function(id){images[id]=ad.img;return sync().then(function(){S.busy=false;S.wall=id;S.view='setup';S.zoom=1;S.setup={wallId:id,holds:[],sel:-1,move:false,undo:[]};toast('벽을 올렸어요. 이제 홀드를 눌러 등록하세요');render()})}).catch(fail)}
   if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='who')S.who=v;else if(a==='wall')S.wall=v;
   else if(a==='zoom')S.zoom=Math.max(1,Math.min(MAXZ,Math.round(S.zoom)+ +v));
-  else if(a==='open'){S.view='detail';S.id=v;S.zoom=1;S.detail=null;S.armed=false;loadDetail()}
+  else if(a==='prev'||a==='next')return go(a==='next'?1:-1);
+  else if(a==='open'){S.seq=shownList().map(function(p){return p.id});S.view='detail';S.id=v;S.zoom=1;S.detail=null;S.armed=false;loadDetail()}
   else if(a==='back'){flush(id);S.view='list';S.id=null}
   else if(a==='make'){S.view='make';S.id=null;S.zoom=1;S.draft=draft()}
   else if(a==='edit'){S.view='make';S.zoom=1;S.draft=draft(prob(id))}

@@ -83,7 +83,7 @@ function svg(w,holds,dim,pick,grip){var u=Math.round(H(w.ar)),src=image(w.id),px
 function gr(g){return '<span class="gr" style="background:'+GRADE_COLOR[g]+'">V'+g+'</span>'}
 /* ---- 화면 ---- */
 function shownList(){var b=BANDS[S.band],on=D.problems.filter(function(p){return p.wallId===S.wall});
-  return on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id)||(S.state==='ver'&&p.verified)||(S.state==='unver'&&!p.by&&!p.verified))&&(S.who==='all'||(S.who==='member')===!!p.by)}).sort(function(a,c){return a.grade-c.grade||String(a.name).localeCompare(String(c.name),'ko',{numeric:true})});}
+  return on.filter(function(p){var l=logOf(p.id);return p.grade>=b[1]&&p.grade<=b[2]&&(S.state==='all'||(S.state==='todo'&&!l.sent)||(S.state==='sent'&&l.sent)||(S.state==='liked'&&l.liked)||(S.state==='mine'&&p.by===D.me.id)||(S.state==='ver'&&p.verified)||(S.state==='unver'&&!p.verified))&&(S.who==='all'||(S.who==='member')===!!p.by)}).sort(function(a,c){return a.grade-c.grade||String(a.name).localeCompare(String(c.name),'ko',{numeric:true})});}
 /* 문제 화면에서 옆으로 넘기기: 목록에서 보던 순서 그대로 */
 function seqNow(){var q=(S.seq||[]).filter(function(i){return prob(i)});return q.indexOf(S.id)>=0?q:shownList().map(function(p){return p.id})}
 function go(step){var q=seqNow(),i=q.indexOf(S.id),n=q[i+step];if(i<0)return;if(!n)return toast(step>0?'마지막 문제예요':'첫 문제예요');flush(S.id);S.id=n;S.zoom=1;S.detail=null;S.armed=false;render();loadDetail()}
@@ -97,8 +97,8 @@ function listView(){var shown=shownList();
     '<div class="chips">'+[['all','전체'],['todo','미완등'],['sent','완등'],['liked','좋아요'],['mine','내가 만든'],['ver','✓ 검증완료']].concat(D.me.admin?[['unver','검증 전']]:[]).map(function(x){return '<button class="'+(x[0]===S.state?'on':'')+'" data-a="state" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     (shown.length?shown.map(function(p){var l=logOf(p.id);return '<button class="item" data-a="open" data-v="'+p.id+'">'+gr(p.grade)+'<span class="t"><b>'+(p.private?'🔒 ':'')+esc(p.name)+(p.verified?' '+VMARK:'')+'</b><span class="mute">'+esc(p.setter||'AI')+' · 완등 '+p.sends+' · ♥ '+p.likes+' · 댓글 '+p.comments+'</span></span><span class="mark">'+(l.flash?'⚡':l.sent?'✓':'')+'</span></button>'}).join(''):'<p class="mute" style="text-align:center;padding:40px 0">조건에 맞는 문제가 없어요.</p>')}
 var AUTONOTE='자동 생성 · 등반 확인 전',VMARK='<span style="color:#2EE66B;white-space:nowrap;font-size:.85em">✓ 검증</span>';
-/* AI 문제를 직접 올라 본 뒤 관리자가 누르는 검증 완료. 홀드를 바꾸면 서버에서 표시가 풀린다 */
-function verRow(p){if(!D.me.admin||p.by||p.private)return '';
+/* 문제를(AI·사람 모두) 직접 올라 본 뒤 관리자가 누르는 검증 완료. 홀드를 바꾸면 서버에서 표시가 풀린다 */
+function verRow(p){if(!D.me.admin||(p.private&&p.by!==D.me.id))return '';
   return '<div class="row"><button class="g '+(p.verified?'ok':'pri')+'" data-a="verify" aria-pressed="'+!!p.verified+'"'+(S.busy?' disabled':'')+'>'+(p.verified?'✓ 검증완료 (누르면 취소)':'✔ 검증 완료')+'</button></div>'}
 function navRow(){var q=seqNow(),i=q.indexOf(S.id);if(i<0||q.length<2)return '';
   return '<div class="row"><button data-a="prev" aria-label="이전 문제"'+(i?'':' disabled')+'>‹ 이전</button><span class="mute g" style="text-align:center">'+(i+1)+' / '+q.length+' · 옆으로 넘겨도 돼요</span><button data-a="next" aria-label="다음 문제"'+(i<q.length-1?'':' disabled')+'>다음 ›</button></div>'}

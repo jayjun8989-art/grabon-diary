@@ -93,7 +93,7 @@ function seqNow(){var q=(S.seq||[]).filter(function(i){return prob(i)});return q
 function go(step){var q=seqNow(),i=q.indexOf(S.id),n=q[i+step];if(i<0)return;if(!n)return toast(step>0?'마지막 문제예요':'첫 문제예요');flush(S.id);S.id=n;S.zoom=1;S.detail=null;S.armed=false;render();loadDetail()}
 function listView(){var shown=shownList();
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
-  return (GUEST?'<div class="row"><span class="mute g">'+esc(D.me.nick)+' 님</span><button data-a="logout">로그아웃</button></div>':'')+'<div class="row"><h1 class="g"><img src="logo.png" alt="SEND WALL 샌드월" style="display:block;height:24px;max-width:100%;object-fit:contain;object-position:left"></h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
+  return (GUEST?'<div class="row"><span class="mute g">'+esc(D.me.nick)+' 님</span><button data-a="logout">로그아웃</button></div>':'')+'<div class="row"><h1 class="g"><img src="logo.png?v=108" alt="SEND WALL 샌드월" style="display:block;height:48px;max-width:100%;object-fit:contain;object-position:left"></h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
     (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div><div class="row"><button class="g" data-a="guests">외부 가입자 전화번호</button></div>':'')+
     (D.walls.length>1?'<div class="chips">'+D.walls.map(function(w){return '<button class="'+(w.id===S.wall?'on':'')+'" data-a="wall" data-v="'+esc(w.id)+'">'+esc(w.name)+'</button>'}).join('')+'</div>':'')+
     '<div class="row">'+[['all','전체'],['member','회원 문제'],['ai','AI 문제']].map(function(x){return '<button class="g '+(x[0]===S.who?'on':'')+'" data-a="who" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -308,7 +308,7 @@ app.addEventListener('click',function(e){
     return void call('stk_save_problem',{p_data:data}).then(function(pid){return sync().then(function(){S.busy=false;S.view='detail';S.id=pid;S.detail=null;loadDetail();toast(f.id?'수정했어요':'문제를 올렸어요');render()})}).catch(fail)}
   render()});
 function guestForm(){
-  app.innerHTML='<h1 style="padding-top:28px"><img src="logo.png" alt="SEND WALL 샌드월" style="display:block;width:100%;max-width:300px;margin:0 auto"></h1><p class="mute">휴대폰 번호와 아이디만 넣으면 돼요. 다시 올 때도 같은 번호와 아이디를 넣으세요.</p>'+
+  app.innerHTML='<h1 style="padding-top:28px"><img src="logo.png?v=108" alt="SEND WALL 샌드월" style="display:block;width:70%;max-width:240px;margin:0 auto"></h1><p class="mute">휴대폰 번호와 아이디만 넣으면 돼요. 다시 올 때도 같은 번호와 아이디를 넣으세요.</p>'+
     '<div class="row"><input id="g-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="휴대폰 번호" aria-label="휴대폰 번호" autocomplete="tel"></div>'+
     '<div class="row"><input id="g-nick" maxlength="12" placeholder="아이디 (랭킹에 보여요)" aria-label="아이디" autocomplete="username"></div>'+
     '<label class="box" style="display:flex;gap:10px;align-items:flex-start"><input id="g-agree" type="checkbox" style="width:22px;height:22px;flex:none"><span>전화번호 수집에 동의해요 (만 14세 이상)<br><span class="mute">쓰는 곳: 가입·본인 확인 · 보관: 삭제를 요청할 때까지 · 다른 사람에게 보이지 않아요. 동의하지 않으면 가입할 수 없어요.</span></span></label>'+

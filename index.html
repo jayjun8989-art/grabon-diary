@@ -951,7 +951,7 @@ function topbar(){
 }
 function tabsHtml(){
   var role=activeRole();
-  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['stk','스토크'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['stk','스토크'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
+  var t=role==='admin'?[['members','회원'],['view','회원 화면'],['mine','내 일지'],['stk','샌드월'],['timer','타이머'],['chat','채팅']]:[['today','오늘'],['history','기록'],['stk','샌드월'],['timer','타이머'],['chat','채팅']].concat(isStaff()?[['cal','타임트리']]:[]);
   return '<nav class="tabs"><div class="in'+(t.length>4?' n6':'')+'">'+t.map(function(x){return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[x[0]]+'</svg>'+x[1]+(x[0]==='timer'&&S.tab!=='timer'&&(T.run||tgOpenRooms().length)?'<span class="dot">●</span>':'')+(x[0]==='chat'&&S.chat.unread?'<span class="dot">'+(S.chat.unread>9?'9+':S.chat.unread)+'</span>':'')+'</button>'}).join('')+'<button data-act="sheet" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>설정</button></div></nav>';
 }
 function calendarHtml(map){
@@ -1121,7 +1121,7 @@ function calFull(){var all=false;try{all=localStorage.getItem('gb_scope_all')===
   return /iPhone|iPad|iPod/.test(navigator.userAgent)&&(!navigator.standalone||all)&&window.innerWidth<960}
 var STKF=null;
 function stkFrame(on){
-  if(on&&!STKF){STKF=document.createElement('iframe');STKF.id='stkf';STKF.title='GRABON 스토크';STKF.src=(MODE==='admin'?'../':'')+'stoke/'+(MODE==='admin'?'?m=a':'');document.body.appendChild(STKF)}
+  if(on&&!STKF){STKF=document.createElement('iframe');STKF.id='stkf';STKF.title='GRABON 샌드월';STKF.src=(MODE==='admin'?'../':'')+'stoke/'+(MODE==='admin'?'?m=a':'');document.body.appendChild(STKF)}
   if(STKF)STKF.hidden=!on;
   if(on)document.documentElement.classList.add('calon');
 }
@@ -1370,15 +1370,15 @@ function rkInner(){
   h+='<div class="rkl">'+top.map(function(r){var m=r.num===S.uid;return '<div class="'+(m?'me':'')+(r.rk<=3?' t'+r.rk:'')+'"'+rowMem(r.num)+'><b>'+r.rk+'</b><span>'+nmHtml(r.num,r.name)+(m?' <i class="pill acc">나</i>':'')+'</span><em>'+r[k]+unit+'</em></div>'}).join('')+
     (me&&me.rk>top[top.length-1].rk&&top.indexOf(me)<0?'<div class="me sep"'+rowMem(me.num)+'><b>'+me.rk+'</b><span>'+nmHtml(me.num,me.name)+' <i class="pill acc">나</i></span><em>'+me[k]+unit+'</em></div>':'')+'</div>';
   return h+'<p class="sub" style="margin:10px 0 0">'+(S.isAdmin?'':esc(rkLine(me,l.length,cute))+' · ')+'이번 달 '+(k==='days'?'출석한 날':'기록한 완등 개수')+' 기준이에요.</p></div>'}
-/* 스토크 랭킹: 스토크 탭과 같은 로그인(gb_stk_*)을 이어 쓴다 */
+/* 샌드월 랭킹: 샌드월 탭과 같은 로그인(gb_stk_*)을 이어 쓴다 */
 function stkKey(){return 'gb_stk_'+(MODE==='admin'?'a':'m')}
 function loadStkRank(again){var g=S.token,c=null;try{c=JSON.parse(localStorage.getItem(stkKey()))}catch(e){}
   var tk=c&&c.g===g?Promise.resolve(c.t):rpc('gb_stk_token',{p_token:g}).then(function(r){try{localStorage.setItem(stkKey(),JSON.stringify({g:g,t:r.token}))}catch(e){}return r.token});
   tk.then(function(t){return rpc('stk_ranking',{p_token:t,p_wall:'w1130'})}).then(function(r){S.stkRank=r||[];paintFeed()},function(e){if(!again&&e&&/STK_AUTH/.test(e.code)){try{localStorage.removeItem(stkKey())}catch(x){}loadStkRank(true)}})}
-function stkInner(){if(!S.stkRank)return '';var h='<div class="card rk"><h3>스토크 랭킹 <span class="pill">볼더 문제 완등</span></h3>';
+function stkInner(){if(!S.stkRank)return '';var h='<div class="card rk"><h3>샌드월 랭킹 <span class="pill">볼더 문제 완등</span></h3>';
   if(!S.stkRank.length)h+='<p class="sub" style="margin:0">아직 완등 기록이 없어요. 첫 번째 주인공이 되어 보세요.</p>';
   else h+='<div class="rkl">'+S.stkRank.slice(0,5).map(function(r,i){return '<div class="'+(i<3?'t'+(i+1):'')+'"><b>'+(i+1)+'</b><span>'+esc(r.nick)+' <i class="pill">최고 V'+(+r.best)+'</i></span><em>'+(+r.sends)+'개</em></div>'}).join('')+'</div>';
-  return h+'<button class="btn sm ghost" data-tab="stk" style="margin-top:10px">스토크에서 문제 풀기</button></div>'}
+  return h+'<button class="btn sm ghost" data-tab="stk" style="margin-top:10px">샌드월에서 문제 풀기</button></div>'}
 function feedInner(){
   /* 회원·직원도 이름·출석일·완등 수는 본다. 운동 내용은 서버에서 본인 것만 내려온다 (2026-12-25) */
   if(!S.feed&&!S.gym&&!S.rank)return S.isAdmin?'<div class="card sub">불러오는 중…</div>':'';var h='';
@@ -2126,7 +2126,7 @@ function applyFs(){var z=FS[fsLevel()];document.documentElement.style.zoom=Strin
 function fsBtn(){return '<button class="btn ghost sm fsb" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 '+FSN[fsLevel()]+'"><i style="font-size:13px">가</i><i style="font-size:20px">가</i><span style="margin-left:6px">글씨 크기</span></button>'}
 applyFs();
 /* ---------- 자동 업데이트: 앱을 켜거나 다시 열 때마다 새 버전 확인 ---------- */
-var APP_V='gb-v106',reloading=false,pendingUpdate=false;
+var APP_V='gb-v107',reloading=false,pendingUpdate=false;
 function applyUpdate(){if(reloading)return;if(T.run){pendingUpdate=true;return}var a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&S.session){pendingUpdate=true;return}
   reloading=true;try{flush()}catch(e){}toast('새 버전으로 업데이트해요');setTimeout(function(){location.reload()},700)}

@@ -94,7 +94,7 @@ function go(step){var q=seqNow(),i=q.indexOf(S.id),n=q[i+step];if(i<0)return;if(
 function listView(){var shown=shownList();
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
   return (GUEST?'<div class="row"><span class="mute g">'+esc(D.me.nick)+' 님</span><button data-a="logout">로그아웃</button></div>':'')+'<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
-    (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
+    (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div><div class="row"><button class="g" data-a="guests">외부 가입자 전화번호</button></div>':'')+
     (D.walls.length>1?'<div class="chips">'+D.walls.map(function(w){return '<button class="'+(w.id===S.wall?'on':'')+'" data-a="wall" data-v="'+esc(w.id)+'">'+esc(w.name)+'</button>'}).join('')+'</div>':'')+
     '<div class="row">'+[['all','전체'],['member','회원 문제'],['ai','AI 문제']].map(function(x){return '<button class="g '+(x[0]===S.who?'on':'')+'" data-a="who" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+BANDS.map(function(x,i){return '<button class="'+(i===S.band?'on':'')+'" data-a="band" data-v="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
@@ -104,6 +104,11 @@ var AUTONOTE='자동 생성 · 등반 확인 전',VMARK='<span style="color:#2EE
 /* 문제를(AI·사람 모두) 직접 올라 본 뒤 관리자가 누르는 검증 완료. 홀드를 바꾸면 서버에서 표시가 풀린다 */
 function verRow(p){if(!D.me.admin||(p.private&&p.by!==D.me.id))return '';
   return '<div class="row"><button class="g '+(p.verified?'ok':'pri')+'" data-a="verify" aria-pressed="'+!!p.verified+'"'+(S.busy?' disabled':'')+'>'+(p.verified?'✓ 검증완료 (누르면 취소)':'✔ 검증 완료')+'</button></div>'}
+/* 외부(QR) 가입자: 관리자만. 서버에서도 관리자인지 확인한다 */
+function phoneText(p){return String(p).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3')}
+function guestsView(){var g=S.guests;
+  return '<div class="row"><button data-a="home">← 목록</button><h1 class="g">외부 가입자'+(g?' '+g.length+'명':'')+'</h1></div><p class="mute">코치에게만 보여요. 번호를 누르면 전화가 걸려요.</p>'+
+    (!g?'<p class="mute">불러오는 중…</p>':g.length?g.map(function(x){var d=new Date(x.at);return '<div class="box row"><div class="g"><b>'+esc(x.nick)+'</b><div class="mute">'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' 가입 · 완등 '+x.sends+'</div></div><a href="tel:'+esc(x.phone)+'" style="color:#35D0FF;font-weight:bold">'+esc(phoneText(x.phone))+'</a></div>'}).join(''):'<p class="mute" style="text-align:center;padding:40px 0">아직 가입한 외부 이용자가 없어요.</p>')}
 function navRow(){var q=seqNow(),i=q.indexOf(S.id);if(i<0||q.length<2)return '';
   return '<div class="row"><button data-a="prev" aria-label="이전 문제"'+(i?'':' disabled')+'>‹ 이전</button><span class="mute g" style="text-align:center">'+(i+1)+' / '+q.length+' · 옆으로 넘겨도 돼요</span><button data-a="next" aria-label="다음 문제"'+(i<q.length-1?'':' disabled')+'>다음 ›</button></div>'}
 function detailView(){var p=prob(S.id);if(!p){S.view='list';return listView()}var w=wall(p.wallId),l=logOf(p.id),d=S.detail,adm=D.me.admin,mine=p.by===D.me.id;
@@ -197,7 +202,7 @@ app.addEventListener('change',function(e){if(e.target.id==='w-file'&&e.target.fi
 var lastView='',lastZoom=1;
 function render(){if(!D)return;var sc=document.getElementById('scroll'),x=sc?sc.scrollLeft:0,y=sc?sc.scrollTop:0,wy=window.scrollY,c=document.getElementById('cmt'),ct=c?c.value:'';
   var fx=sc?(x+sc.clientWidth/2)/sc.scrollWidth:0,fy=sc?(y+sc.clientHeight/2)/sc.scrollHeight:0;
-  app.innerHTML=S.view==='detail'?detailView():S.view==='make'?makeView():S.view==='rank'?rankView():S.view==='setup'?(S.holdlist?holdsView():setupView()):S.view==='addwall'?addWallView():listView();
+  app.innerHTML=S.view==='guests'?guestsView():S.view==='detail'?detailView():S.view==='make'?makeView():S.view==='rank'?rankView():S.view==='setup'?(S.holdlist?holdsView():setupView()):S.view==='addwall'?addWallView():listView();
   var key=S.view+':'+S.id;if(key===lastView){sc=document.getElementById('scroll');if(sc){if(S.zoom!==lastZoom){x=fx*sc.scrollWidth-sc.clientWidth/2;y=fy*sc.scrollHeight-sc.clientHeight/2}sc.scrollLeft=x;sc.scrollTop=y}window.scrollTo(0,wy);c=document.getElementById('cmt');if(c)c.value=ct}else window.scrollTo(0,0);lastView=key;lastZoom=S.zoom}
 var pinch=null;
 function two(e){var a=e.touches[0],b=e.touches[1];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
@@ -275,6 +280,7 @@ app.addEventListener('click',function(e){
   if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='who')S.who=v;else if(a==='wall')S.wall=v;
   else if(a==='zoom')S.zoom=Math.max(1,Math.min(MAXZ,Math.round(S.zoom)+ +v));
   else if(a==='logout'){var done=function(){set(CK,'');tok=null;D=null;S.view='list';S.id=null;guestForm()};return void raw('stk_logout',{p_token:tok}).then(done,done)}
+  else if(a==='guests'){S.view='guests';S.id=null;S.guests=null;call('stk_guest_list').then(function(r){S.guests=r;if(S.view==='guests')render()}).catch(function(x){S.view='list';fail(x)})}
   else if(a==='prev'||a==='next')return go(a==='next'?1:-1);
   else if(a==='verify'){if(S.busy)return;var vp=prob(id),on=!vp.verified;S.busy=true;render();return void call('stk_set_verified',{p_id:id,p_on:on}).then(sync).then(function(){S.busy=false;toast(on?'검증 완료로 표시했어요':'검증 표시를 취소했어요');render()}).catch(fail)}
   else if(a==='open'){S.seq=shownList().map(function(p){return p.id});S.view='detail';S.id=v;S.zoom=1;S.detail=null;S.armed=false;loadDetail()}

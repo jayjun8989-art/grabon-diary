@@ -35,6 +35,9 @@ h1{font-size:20px}h2{font-size:16px;margin:16px 0 6px}.mute{color:#9A9CA6;font-s
 var URL_='https://iknidqosbmqzgkhfaktc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lFAVbxnln3D2qTNpYEObPw_IrMj1dfo';
 var MODE=/[?&]m=a/.test(location.search)?'a':'m';
 var GB=MODE==='a'?'gb_tok_a':'gb_tok',CK='gb_stk_'+MODE;
+/* 외부 이용자(QR, ?g=1): 운동일지 로그인이 없으면 닉네임+숫자로 들어온다 */
+var GUEST=/[?&]g=1/.test(location.search)&&!ls(GB);
+if(GUEST)CK='gb_stk_g';
 var GRADE_COLOR=['#e8e8e8','#ffe066','#ffb347','#7ee081','#5fd1c4','#62a8ff','#8f7bff','#d572ff','#ff6fa8','#ff4d4d','#e0584a','#a0a0a0','#8a8a8a'];
 var BANDS=[['전체',0,12],['V0–2',0,2],['V3–4',3,4],['V5–6',5,6],['V7–8',7,8],['V9+',9,12]];
 var HOLD={s:['#2EE66B','시작'],h:['#FF3D6E','홀드'],t:['#FFD23F','탑'],f:['#FF3D6E','홀드']}; /* 발 홀드(f)도 화면에서는 그냥 홀드 */
@@ -50,7 +53,8 @@ function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var o=document.getElementById('toast');if(o)o.remove();var t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3000)}
 function raw(fn,args){return fetch(URL_+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(function(r){return r.text().then(function(x){var b=x?JSON.parse(x):null;if(!r.ok){var e=new Error(b&&b.code==='P0001'?b.message:'처리하지 못했어요. 잠시 후 다시 해주세요');e.auth=!!b&&(b.message==='STK_AUTH'||b.message==='unauthorized');throw e}return b})},function(){throw new Error('인터넷 연결을 확인해 주세요')})}
-function link(){var g=ls(GB);if(!g)return Promise.reject(new Error('운동일지에 먼저 로그인해 주세요'));
+function link(){if(GUEST){tok=ls(CK);if(tok)return Promise.resolve();var x=new Error('로그인해 주세요');x.guest=true;return Promise.reject(x)}
+  var g=ls(GB);if(!g)return Promise.reject(new Error('운동일지에 먼저 로그인해 주세요'));
   var c=null;try{c=JSON.parse(ls(CK))}catch(e){}
   if(c&&c.g===g){tok=c.t;return Promise.resolve()}
   return raw('gb_stk_token',{p_token:g}).then(function(r){tok=r.token;set(CK,JSON.stringify({g:g,t:tok}))})}
@@ -89,7 +93,7 @@ function seqNow(){var q=(S.seq||[]).filter(function(i){return prob(i)});return q
 function go(step){var q=seqNow(),i=q.indexOf(S.id),n=q[i+step];if(i<0)return;if(!n)return toast(step>0?'마지막 문제예요':'첫 문제예요');flush(S.id);S.id=n;S.zoom=1;S.detail=null;S.armed=false;render();loadDetail()}
 function listView(){var shown=shownList();
   var sent=D.problems.filter(function(p){return logOf(p.id).sent}).length;
-  return '<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
+  return (GUEST?'<div class="row"><span class="mute g">'+esc(D.me.nick)+' 님</span><button data-a="logout">로그아웃</button></div>':'')+'<div class="row"><h1 class="g">스토크</h1><span class="mute">완등 '+sent+'</span><button data-a="rank">랭킹</button><button class="pri" data-a="make">＋ 문제</button></div>'+
     (D.me.admin?'<div class="row"><button class="g" data-a="gripset">홀드 정하기</button><button class="g" data-a="setup">홀드 등록</button><button class="g" data-a="addwall">벽 추가</button></div>':'')+
     (D.walls.length>1?'<div class="chips">'+D.walls.map(function(w){return '<button class="'+(w.id===S.wall?'on':'')+'" data-a="wall" data-v="'+esc(w.id)+'">'+esc(w.name)+'</button>'}).join('')+'</div>':'')+
     '<div class="row">'+[['all','전체'],['member','회원 문제'],['ai','AI 문제']].map(function(x){return '<button class="g '+(x[0]===S.who?'on':'')+'" data-a="who" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -270,6 +274,7 @@ app.addEventListener('click',function(e){
     return void call('stk_add_wall',{p_name:ad.name,p_image:ad.img,p_ar:ad.ar}).then(function(id){images[id]=ad.img;return sync().then(function(){S.busy=false;S.wall=id;S.view='setup';S.zoom=1;S.setup={wallId:id,holds:[],sel:-1,move:false,undo:[]};toast('벽을 올렸어요. 이제 홀드를 눌러 등록하세요');render()})}).catch(fail)}
   if(a==='band')S.band=+v;else if(a==='state')S.state=v;else if(a==='who')S.who=v;else if(a==='wall')S.wall=v;
   else if(a==='zoom')S.zoom=Math.max(1,Math.min(MAXZ,Math.round(S.zoom)+ +v));
+  else if(a==='logout'){var done=function(){set(CK,'');tok=null;D=null;S.view='list';S.id=null;guestForm()};return void raw('stk_logout',{p_token:tok}).then(done,done)}
   else if(a==='prev'||a==='next')return go(a==='next'?1:-1);
   else if(a==='verify'){if(S.busy)return;var vp=prob(id),on=!vp.verified;S.busy=true;render();return void call('stk_set_verified',{p_id:id,p_on:on}).then(sync).then(function(){S.busy=false;toast(on?'검증 완료로 표시했어요':'검증 표시를 취소했어요');render()}).catch(fail)}
   else if(a==='open'){S.seq=shownList().map(function(p){return p.id});S.view='detail';S.id=v;S.zoom=1;S.detail=null;S.armed=false;loadDetail()}
@@ -296,8 +301,15 @@ app.addEventListener('click',function(e){
     var data={id:f.id,wallId:f.wallId,holds:f.holds,name:f.name.trim(),grade:f.grade,note:f.note,feet:f.feet,tags:f.tags,private:f.private};
     return void call('stk_save_problem',{p_data:data}).then(function(pid){return sync().then(function(){S.busy=false;S.view='detail';S.id=pid;S.detail=null;loadDetail();toast(f.id?'수정했어요':'문제를 올렸어요');render()})}).catch(fail)}
   render()});
+function guestForm(){app.innerHTML='<h1 style="padding-top:24px">GRABON 스토크</h1><p class="mute">닉네임과 숫자 비밀번호만 정하면 볼 수 있어요. 닉네임은 랭킹과 댓글에 보여요.</p>'+
+    '<div class="row"><input id="g-nick" maxlength="12" placeholder="닉네임 (2~12자)" aria-label="닉네임" autocomplete="username"></div><div class="row"><input id="g-pin" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호 (숫자 4~8자리)" aria-label="비밀번호" autocomplete="current-password"></div>'+
+    '<div class="row"><button class="pri g" id="g-new">처음이에요 · 시작하기</button></div><div class="row"><button class="g" id="g-old">이미 만들었어요 · 로그인</button></div>';
+  var busy=false;function go2(fn){if(busy)return;var n=document.getElementById('g-nick').value.trim(),pin=document.getElementById('g-pin').value.trim();
+    if(n.length<2)return toast('닉네임은 2~12자로 입력하세요');if(!/^[0-9]{4,8}$/.test(pin))return toast('비밀번호는 숫자 4~8자리예요');busy=true;
+    raw(fn,{p_nick:n,p_pin:pin}).then(function(r){if(r.error){busy=false;return toast(r.error)}tok=r.token;set(CK,tok);app.innerHTML='<p class="mute">불러오는 중…</p>';return sync().then(render)}).catch(function(e){busy=false;toast(e.message)})}
+  document.getElementById('g-new').onclick=function(){go2('stk_signup')};document.getElementById('g-old').onclick=function(){go2('stk_login')}}
 function boot(){fetch('wall-1130-holds.json').then(function(r){return r.json()}).then(function(h){BUILTIN.w1130.holds=h}).catch(function(){})
-  .then(link).then(sync).then(render).catch(function(e){app.innerHTML='<p style="padding:40px 0;text-align:center">'+esc(e.message)+'</p><p style="text-align:center"><button id="again">다시 시도</button></p>';document.getElementById('again').onclick=function(){set(CK,'');boot()}})}
+  .then(link).then(sync).then(render).catch(function(e){if(GUEST&&(e.guest||e.auth)){set(CK,'');return guestForm()}app.innerHTML='<p style="padding:40px 0;text-align:center">'+esc(e.message)+'</p><p style="text-align:center"><button id="again">다시 시도</button></p>';document.getElementById('again').onclick=function(){set(CK,'');boot()}})}
 boot();
 })();
 </script></body></html>
